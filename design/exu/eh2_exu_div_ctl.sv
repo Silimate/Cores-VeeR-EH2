@@ -25,21 +25,23 @@ import eh2_pkg::*;
    input logic           scan_mode,                 // Scan mode
 
    input eh2_div_pkt_t  dp,                        // valid, sign, rem
-   input logic  [31:0]   dividend,                  // Numerator
-   input logic  [31:0]   divisor,                   // Denominator
+   input logic  [63:0]   dividend,                  // Numerator
+   input logic  [63:0]   divisor,                   // Denominator
 
    input logic           cancel,                    // Cancel divide
 
 
    output logic          finish_dly,                // Finish to match data
-   output logic [31:0]   out                        // Result
+   output logic [63:0]   out                        // Result
   );
 
    logic [31:0]          out_raw;
 
 
 
-   assign out[31:0] = {32{finish_dly}} & out_raw[31:0];     // Qualification added to quiet result bus while divide is iterating
+   // NOTE: 32-bit divider. For RV64 the 32-bit quotient/remainder is sign-extended to
+   // 64 bits (DIVW/REMW-like). Full 64-bit divide is not implemented.
+   assign out[63:0] = {64{finish_dly}} & {{32{out_raw[31]}}, out_raw[31:0]};     // Qualification added to quiet result bus while divide is iterating
 
 
 

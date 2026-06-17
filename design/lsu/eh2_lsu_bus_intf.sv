@@ -109,7 +109,7 @@ import eh2_pkg::*;
    output logic                               lsu_nonblock_load_data_error,    // non block load has an error
    output logic                               lsu_nonblock_load_data_tid,      // tid for nonblock load return
    output logic [pt.LSU_NUM_NBLOAD_WIDTH-1:0] lsu_nonblock_load_data_tag,      // the tag of the non block load sending the data/error
-   output logic [31:0]                        lsu_nonblock_load_data,          // Data of the non block load
+   output logic [63:0]                        lsu_nonblock_load_data,          // Data of the non block load
 
    // PMU events
    output logic [pt.NUM_THREADS-1:0]    lsu_pmu_bus_trxn,
@@ -255,7 +255,7 @@ import eh2_pkg::*;
    logic [pt.NUM_THREADS-1:0]                              tid_nonblock_load_data_valid;
    logic [pt.NUM_THREADS-1:0]                              tid_nonblock_load_data_error;
    logic [pt.NUM_THREADS-1:0][pt.LSU_NUM_NBLOAD_WIDTH-1:0] tid_nonblock_load_data_tag;
-   logic [pt.NUM_THREADS-1:0][31:0]                        tid_nonblock_load_data;
+   logic [pt.NUM_THREADS-1:0][63:0]                        tid_nonblock_load_data;
 
    logic                                                   bus_coalescing_disable;
 
@@ -573,7 +573,7 @@ import eh2_pkg::*;
          lsu_nonblock_load_data_valid |= (tid_nonblock_load_data_valid[i] & (lsu_nonblock_load_data_tid == i));
          lsu_nonblock_load_data_error |= (tid_nonblock_load_data_error[i] & (lsu_nonblock_load_data_tid == i));
          lsu_nonblock_load_data_tag   |= {(pt.LSU_NUM_NBLOAD_WIDTH){lsu_nonblock_load_data_tid == i}} & tid_nonblock_load_data_tag[i];
-         lsu_nonblock_load_data       |= {32{lsu_nonblock_load_data_tid == i}} & tid_nonblock_load_data[i];
+         lsu_nonblock_load_data       |= {64{lsu_nonblock_load_data_tid == i}} & tid_nonblock_load_data[i];
       end
    end
 

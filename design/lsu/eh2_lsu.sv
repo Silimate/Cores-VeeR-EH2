@@ -31,9 +31,9 @@ import eh2_pkg::*;
 `include "eh2_param.vh"
 )(
 
-   input logic [31:0]                      i0_result_e4_eff, // I0 e4 result for e4 -> dc3 store forwarding
-   input logic [31:0]                      i1_result_e4_eff, // I1 e4 result for e4 -> dc3 store forwarding
-   input logic [31:0]                      i0_result_e2,     // I0 e2 result for e2 -> dc2 store forwarding
+   input logic [63:0]                      i0_result_e4_eff, // I0 e4 result for e4 -> dc3 store forwarding
+   input logic [63:0]                      i1_result_e4_eff, // I1 e4 result for e4 -> dc3 store forwarding
+   input logic [63:0]                      i0_result_e2,     // I0 e2 result for e2 -> dc2 store forwarding
 
    input logic [pt.NUM_THREADS-1:0]        flush_final_e3,            // I0/I1 flush in e3
    input logic [pt.NUM_THREADS-1:0]        i0_flush_final_e3,         // I0 flush in e3
@@ -48,15 +48,15 @@ import eh2_pkg::*;
    input logic                             dec_tlu_sideeffect_posted_disable,  // disable posted writes to sideeffect addr to the bus
    input logic                             dec_tlu_core_ecc_disable,           // disable the generation of the ecc
 
-   input logic [31:0]                      exu_lsu_rs1_d,      // address rs operand
-   input logic [31:0]                      exu_lsu_rs2_d,      // store data
+   input logic [63:0]                      exu_lsu_rs1_d,      // address rs operand
+   input logic [63:0]                      exu_lsu_rs2_d,      // store data
    input logic [11:0]                      dec_lsu_offset_d,   // address offset operand
 
    input                                   eh2_lsu_pkt_t lsu_p,     // lsu control packet
    input logic [31:0]                      dec_tlu_mrac_ff,     // CSR for memory region control
 
-   output logic [31:0]                     lsu_result_dc3,      // lsu load data
-   output logic [31:0]                     lsu_result_corr_dc4, // This is the ECC corrected data going to RF
+   output logic [63:0]                     lsu_result_dc3,      // lsu load data
+   output logic [63:0]                     lsu_result_corr_dc4, // This is the ECC corrected data going to RF
    output logic                            lsu_fastint_stall_any, // Stall fast interrupts at decode-1
    output logic                            lsu_sc_success_dc5,  // the store condition result ( 1 :
 
@@ -66,7 +66,7 @@ import eh2_pkg::*;
    output logic [pt.NUM_THREADS-1:0]       lsu_idle_any,        // This is used to enter halt mode. Exclude DMA
    output logic                            lsu_active,          // Used for clock gating
 
-   output logic [31:1]                     lsu_fir_addr,        // fast interrupt address
+   output logic [63:1]                     lsu_fir_addr,        // fast interrupt address
    output logic [1:0]                      lsu_fir_error,       // Error during fast interrupt lookup
 
    output eh2_lsu_error_pkt_t             lsu_error_pkt_dc3,             // lsu exception packet
@@ -86,7 +86,7 @@ import eh2_pkg::*;
    output logic                                lsu_nonblock_load_data_error,   // non block load has an error
    output logic                               lsu_nonblock_load_data_tid,      // tid for nonblock load return
    output logic [pt.LSU_NUM_NBLOAD_WIDTH-1:0]  lsu_nonblock_load_data_tag,     // the tag of the non block load sending the data/error
-   output logic [31:0]                         lsu_nonblock_load_data,         // Data of the non block load
+   output logic [63:0]                         lsu_nonblock_load_data,         // Data of the non block load
 
    output logic [pt.NUM_THREADS-1:0]       lsu_pmu_load_external_dc3,      // PMU : Load to the bus
    output logic [pt.NUM_THREADS-1:0]       lsu_pmu_store_external_dc3,     // PMU : Load to the bus

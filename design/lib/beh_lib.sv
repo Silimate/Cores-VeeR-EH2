@@ -269,7 +269,7 @@ module rvdffe #( parameter WIDTH=1, OVERRIDE=0 )
 
 endmodule // rvdffe
 
-module rvdffpcie #( parameter WIDTH=31 )
+module rvdffpcie #( parameter WIDTH=63 )
    (
      input  logic [WIDTH-1:0] din,
      input  logic             clk,
@@ -281,7 +281,7 @@ module rvdffpcie #( parameter WIDTH=31 )
 
 
 `ifndef RV_PHYSICAL
-   if (WIDTH == 31) begin: genblock
+   if (WIDTH == 63) begin: genblock
 `endif
 
 `ifdef RV_FPGA_OPTIMIZE
@@ -295,7 +295,7 @@ module rvdffpcie #( parameter WIDTH=31 )
 `ifndef RV_PHYSICAL
    end
    else
-      $error("%m: rvdffpc width must be 31");
+      $error("%m: rvdffpc width must be 63");
 `endif
 endmodule
 
@@ -378,7 +378,7 @@ module rvdffibie #( parameter WIDTH=32, LEFT=8, PADLEFT=8, MIDDLE=8, PADRIGHT=8,
 
       rvdffe    #(PADLEFT)  dff_padleft  (.*, .din(din[PLMSB:PLLSB]), .dout(dout[PLMSB:PLLSB]));
 
-      rvdffe    #(MIDDLE)   dff_middle   (.*, .din(din[MMSB:MLSB]),   .dout(dout[MMSB:MLSB]), .en(en &  din[PLLSB]));  // prett[31:1]
+      rvdffe    #(MIDDLE)   dff_middle   (.*, .din(din[MMSB:MLSB]),   .dout(dout[MMSB:MLSB]), .en(en &  din[PLLSB]));  // prett[63:1]
 
       rvdffe    #(PADRIGHT) dff_padright (.*, .din(din[PRMSB:PRLSB]), .dout(dout[PRMSB:PRLSB]));
 
@@ -938,7 +938,7 @@ module rvlsadder
 
 endmodule // rvlsadder
 
-// assume we only maintain pc[31:1] in the pipe
+// assume we only maintain pc[63:1] in the pipe
 
 module rvbradder
  import eh2_pkg::*;
@@ -946,30 +946,30 @@ module rvbradder
 `include "eh2_param.vh"
 )
  (
-    input [31:1] pc,
+    input [63:1] pc,
     input [pt.BTB_TOFFSET_SIZE:1] offset,
 
-    output [31:1] dout
+    output [63:1] dout
     );
 
    logic          cout;
    logic          sign;
 
-   logic [31:pt.BTB_TOFFSET_SIZE+1]  pc_inc;
-   logic [31:pt.BTB_TOFFSET_SIZE+1]  pc_dec;
+   logic [63:pt.BTB_TOFFSET_SIZE+1]  pc_inc;
+   logic [63:pt.BTB_TOFFSET_SIZE+1]  pc_dec;
 
    assign {cout,dout[pt.BTB_TOFFSET_SIZE:1]} = {1'b0,pc[pt.BTB_TOFFSET_SIZE:1]} + {1'b0,offset[pt.BTB_TOFFSET_SIZE:1]};
 
-   assign pc_inc[31:pt.BTB_TOFFSET_SIZE+1] = pc[31:pt.BTB_TOFFSET_SIZE+1] + 1;
+   assign pc_inc[63:pt.BTB_TOFFSET_SIZE+1] = pc[63:pt.BTB_TOFFSET_SIZE+1] + 1;
 
-   assign pc_dec[31:pt.BTB_TOFFSET_SIZE+1] = pc[31:pt.BTB_TOFFSET_SIZE+1] - 1;
+   assign pc_dec[63:pt.BTB_TOFFSET_SIZE+1] = pc[63:pt.BTB_TOFFSET_SIZE+1] - 1;
 
    assign sign = offset[pt.BTB_TOFFSET_SIZE];
 
 
-   assign dout[31:pt.BTB_TOFFSET_SIZE+1] = ({31-pt.BTB_TOFFSET_SIZE{  sign ^  ~cout}} &      pc[31:pt.BTB_TOFFSET_SIZE+1]) |
-                                           ({31-pt.BTB_TOFFSET_SIZE{ ~sign &   cout}}  & pc_inc[31:pt.BTB_TOFFSET_SIZE+1]) |
-                                           ({31-pt.BTB_TOFFSET_SIZE{  sign &  ~cout}}  & pc_dec[31:pt.BTB_TOFFSET_SIZE+1]);
+   assign dout[63:pt.BTB_TOFFSET_SIZE+1] = ({63-pt.BTB_TOFFSET_SIZE{  sign ^  ~cout}} &      pc[63:pt.BTB_TOFFSET_SIZE+1]) |
+                                           ({63-pt.BTB_TOFFSET_SIZE{ ~sign &   cout}}  & pc_inc[63:pt.BTB_TOFFSET_SIZE+1]) |
+                                           ({63-pt.BTB_TOFFSET_SIZE{  sign &  ~cout}}  & pc_dec[63:pt.BTB_TOFFSET_SIZE+1]);
 
 
 endmodule // rvbradder

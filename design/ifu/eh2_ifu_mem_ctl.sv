@@ -37,7 +37,7 @@ import eh2_pkg::*;
    input logic  [pt.NUM_THREADS-1:0] dec_tlu_flush_err_wb,          // Flush from the pipeline due to perr.
    input logic  [pt.NUM_THREADS-1:0] dec_tlu_force_halt,            // force halt
 
-   input logic [31:1]                fetch_addr_f1,                 // Fetch Address byte aligned always.      F1 stage.
+   input logic [63:1]                fetch_addr_f1,                 // Fetch Address byte aligned always.      F1 stage.
    input logic                       fetch_tid_f1,
    input logic                       ifc_fetch_uncacheable_f1,      // The fetch request is uncacheable space. F1 stage
    input logic                       ifc_fetch_req_f1,              // Fetch request. Comes with the address.  F1 stage
@@ -281,7 +281,7 @@ import eh2_pkg::*;
    logic  [pt.ICACHE_STATUS_BITS-1:0]                             way_status_up;
    logic                                                          ifc_region_acc_fault_f2;
    logic                                                          ifc_region_acc_fault_only_f2;
-   logic  [31:1]                                                  ifu_fetch_addr_int_f2 ;
+   logic  [63:1]                                                  ifu_fetch_addr_int_f2 ;
    logic                                                          reset_all_tags;
    logic                                                          reset_all_tags_ff;
    logic [pt.IFU_BUS_TAG-1:0]                                     ifu_bus_rid_ff;
@@ -321,7 +321,7 @@ import eh2_pkg::*;
    logic [pt.ICACHE_NUM_WAYS-1:0]                                 replace_way_mb_wr_any;
    logic [pt.ICACHE_NUM_WAYS-1:0]                                 replace_way_mb_ms_any;
    logic                                                          last_beat;
-   logic [31:1]                                                   ifu_ic_rw_int_addr ;
+   logic [63:1]                                                   ifu_ic_rw_int_addr ;
    logic [79:0]                                                   ic_byp_data_only_new;
    logic [01:0]                                                   ifu_first_err_addr_2_1_f2;
    logic                                                          ic_byp_hit_f2 ;
@@ -330,8 +330,8 @@ import eh2_pkg::*;
    logic [pt.ICACHE_INDEX_HI:pt.ICACHE_TAG_INDEX_LO]              ifu_status_up_addr_ff ;
    logic                                                          reset_ic_in ;
    logic                                                          reset_ic_ff ;
-   logic [31:1]                                                   ifu_status_up_addr;
-   logic [31:1]                                                   ifu_status_wr_addr;
+   logic [63:1]                                                   ifu_status_up_addr;
+   logic [63:1]                                                   ifu_status_wr_addr;
    logic                                                          iccm_correct_ecc     ;
    logic                                                          bus_cmd_sent           ;
    logic                                                          bus_last_data_beat     ;
@@ -417,25 +417,25 @@ import eh2_pkg::*;
    logic [pt.NUM_THREADS-1:0]                                             fetch_f1_f2_c1_clk_thr;
    logic [pt.NUM_THREADS-1:0]                                             ifc_fetch_req_f2_thr;
    logic [pt.NUM_THREADS-1:0]                                             last_beat_thr;
-   logic [pt.NUM_THREADS-1:0] [31:1]                                      ifu_ic_rw_int_addr_thr;
+   logic [pt.NUM_THREADS-1:0] [63:1]                                      ifu_ic_rw_int_addr_thr;
    logic [pt.NUM_THREADS-1:0] [79:0]                                      ic_byp_data_only_new_thr;
    logic [pt.NUM_THREADS-1:0] [01:0]                                      ifu_first_err_addr_2_1_f2_thr;
    logic [pt.NUM_THREADS-1:0]                                             ic_byp_hit_f2_thr;
    logic [pt.NUM_THREADS-1:0]                                             reset_ic_in_thr;
    logic [pt.NUM_THREADS-1:0]                                             reset_ic_ff_thr;
-   logic [pt.NUM_THREADS-1:0] [31:1]                                      ifu_status_up_addr_thr;
-   logic [pt.NUM_THREADS-1:0] [31:1]                                      ifu_status_wr_addr_thr;
+   logic [pt.NUM_THREADS-1:0] [63:1]                                      ifu_status_up_addr_thr;
+   logic [pt.NUM_THREADS-1:0] [63:1]                                      ifu_status_wr_addr_thr;
    logic [pt.NUM_THREADS-1:0]                                             iccm_correct_ecc_thr;
    logic [pt.NUM_THREADS-1:0]                                             bus_last_data_beat_thr;
    logic [pt.NUM_THREADS-1:0]                                             ic_hit_f2_thr;
    logic [pt.NUM_THREADS-1:0]                                             ifu_bus_cmd_valid_thr;
    logic [pt.NUM_THREADS-1:0]                                             miss_done_thr;
    logic [pt.NUM_THREADS-1:0]                                             address_match_thr;
-   logic [pt.NUM_THREADS-1:0] [31:1]                                      miss_address_thr;
+   logic [pt.NUM_THREADS-1:0] [63:1]                                      miss_address_thr;
 
    logic [1:0]                miss_done_other;
    logic [1:0]                address_match_other;
-   logic [1:0] [31:1]         miss_address_other;
+   logic [1:0] [63:1]         miss_address_other;
 
    logic [1:0]                ifu_bus_cmd_valid_thr_in ;
    logic [pt.NUM_THREADS-1:0] selected_miss_thr_ff;
@@ -521,10 +521,10 @@ assign debug_c1_clken        = ic_debug_rd_en | ic_debug_wr_en ;
                             );
 
 
-   rvdffpcie #(31) ifu_fetch_addr_f2_ff (.*,
+   rvdffpcie #(63) ifu_fetch_addr_f2_ff (.*,
                                          .en(ifc_fetch_req_f1),
-                                         .din ({fetch_addr_f1[31:1]}),
-                                         .dout({ifu_fetch_addr_int_f2[31:1]})
+                                         .din ({fetch_addr_f1[63:1]}),
+                                         .dout({ifu_fetch_addr_int_f2[63:1]})
                                          );
 
    assign vaddr_f2[pt.ICACHE_BEAT_ADDR_HI:1] = ifu_fetch_addr_int_f2[pt.ICACHE_BEAT_ADDR_HI:1] ;
@@ -1364,7 +1364,7 @@ assign  fetch_tid_dec_f2[pt.NUM_THREADS-1:0] = {fetch_tid_f2,~fetch_tid_f2};
     assign  ic_act_hit_f2_ff                                              =     ic_act_hit_f2_ff_thr[fetch_tid_f2_p1];
     assign  ifc_fetch_req_f2                                              =     ifc_fetch_req_f2_thr[fetch_tid_f2];
     assign  last_beat                                                     =     last_beat_thr[rsp_tid_ff];
-    assign  ifu_ic_rw_int_addr [31:1]                                     =     ifu_ic_rw_int_addr_thr[ic_wr_tid_ff][31:1];
+    assign  ifu_ic_rw_int_addr [63:1]                                     =     ifu_ic_rw_int_addr_thr[ic_wr_tid_ff][63:1];
     assign  ic_byp_data_only_new[79:0]                                    =     ic_byp_data_only_new_thr[fetch_tid_f2][79:0];
     assign  ifu_first_err_addr_2_1_f2[1:0]                                =     ifu_first_err_addr_2_1_f2_thr[fetch_tid_f2][1:0];
     assign  ic_byp_hit_f2                                                 =     ic_byp_hit_f2_thr[fetch_tid_f2];
@@ -1378,8 +1378,8 @@ assign  fetch_tid_dec_f2[pt.NUM_THREADS-1:0] = {fetch_tid_f2,~fetch_tid_f2};
 
   assign ifc_bus_acc_fault_f2_thr[pt.NUM_THREADS-1:0]   =  ic_byp_hit_f2_thr[pt.NUM_THREADS-1:0] & ifu_byp_data_err_new_thr[pt.NUM_THREADS-1:0] ;
 
-    assign  ifu_status_up_addr[31:1]                                      =     ifu_status_up_addr_thr[fetch_tid_f2][31:1];
-    assign  ifu_status_wr_addr[31:1]                                      =     ifu_status_wr_addr_thr[rsp_tid_ff][31:1];
+    assign  ifu_status_up_addr[63:1]                                      =     ifu_status_up_addr_thr[fetch_tid_f2][63:1];
+    assign  ifu_status_wr_addr[63:1]                                      =     ifu_status_wr_addr_thr[rsp_tid_ff][63:1];
     assign  iccm_correct_ecc                                              =     |iccm_correct_ecc_thr[pt.NUM_THREADS-1:0];
     assign flush_ic_err_tid =  (pt.NUM_THREADS > 1) &  dec_tlu_flush_err_wb[pt.NUM_THREADS-1] &  perr_state_wff_thr[pt.NUM_THREADS-1]  ;
 
@@ -1561,7 +1561,7 @@ import eh2_pkg::*;
    input  logic                                  two_byte_instr_f2,         //
    input logic                                   ifc_fetch_uncacheable_f1,      //
    input logic [pt.ICACHE_NUM_WAYS-1:0]          ic_rd_hit,          // Compare hits from Icache tags. Per way.  F2 stage
-   input logic [31:1]                            fetch_addr_f1,                 // Fetch Address byte aligned always.      F1 stage.
+   input logic [63:1]                            fetch_addr_f1,                 // Fetch Address byte aligned always.      F1 stage.
    input logic                                   iccm_dma_sb_error,      // Single Bit ECC error from a DMA access
    input logic                                   ic_error_start,         // This has any I$ errors ( data/tag/ecc/parity )
    input logic                                   dec_tlu_flush_lower_wb,        // Flush from the pipeline.
@@ -1574,14 +1574,14 @@ import eh2_pkg::*;
    input logic [pt.ICACHE_NUM_WAYS-1:0]          bus_ic_wr_en ,
 
    input  logic                                  selected_miss_thr,       // for incrementing counter
-   input  logic [31:1]                           miss_address_other,          //  Primary miss address for the other thread
+   input  logic [63:1]                           miss_address_other,          //  Primary miss address for the other thread
    input  logic                                  miss_done_other ,         //  Primary miss done
    input  logic                                  scnd_miss_req_other,      // Other thread did a secondary miss... needed to detect and make the miss state transition to PRE_CRI
    input  logic                                  address_match_other ,        //  Primary miss done
    input  logic  [pt.ICACHE_STATUS_BITS-1:0]     way_status,
    input  logic  [pt.ICACHE_STATUS_BITS-1:0]     way_status_rep_new,
    input  logic                                  ifc_region_acc_fault_f2,
-   input  logic  [31:1]                          ifu_fetch_addr_int_f2 ,
+   input  logic  [63:1]                          ifu_fetch_addr_int_f2 ,
    input  logic                                  reset_all_tags,
    input  logic [pt.IFU_BUS_TAG-1:0]             ifu_bus_rid_ff,
    input  logic                                  fetch_req_icache_f2,
@@ -1623,7 +1623,7 @@ import eh2_pkg::*;
 
    output logic                                             ifu_bus_cmd_valid ,
 
-   output logic [31:1]                                      miss_address,                  //  Primary miss address for this thread.
+   output logic [63:1]                                      miss_address,                  //  Primary miss address for this thread.
    output logic                                             miss_done,                     //  Primary miss done
    output logic                                             address_match,                 //  miss-address match against primary miss-buffer address
    output logic                                             iccm_buf_correct_ecc,          //
@@ -1669,14 +1669,14 @@ import eh2_pkg::*;
    output logic                                             ic_act_hit_f2_ff,
    output logic                                             ifc_fetch_req_f2,
    output logic                                             last_beat,
-   output logic [31:1]                                      ifu_ic_rw_int_addr ,
+   output logic [63:1]                                      ifu_ic_rw_int_addr ,
    output logic [79:0]                                      ic_byp_data_only_new,
    output logic [1:0]                                       ifu_first_err_addr_2_1_f2 ,
    output logic                                             ic_byp_hit_f2 ,
    output logic                                             reset_ic_in ,
    output logic                                             reset_ic_ff ,
-   output logic [31:1]                                      ifu_status_up_addr,
-   output logic [31:1]                                      ifu_status_wr_addr,
+   output logic [63:1]                                      ifu_status_up_addr,
+   output logic [63:1]                                      ifu_status_wr_addr,
    output logic                                             iccm_correct_ecc     ,
    output logic                                             bus_cmd_sent           ,
    output logic                                             bus_last_data_beat  ,
@@ -1715,7 +1715,7 @@ import eh2_pkg::*;
    logic           scnd_miss_index_match ;
    logic           ic_miss_under_miss_f2;
    logic           ic_ignore_2nd_miss_f2;
-   logic [31:1]    imb_in , imb_ff  ;
+   logic [63:1]    imb_in , imb_ff  ;
    logic [31:pt.ICACHE_BEAT_ADDR_HI+1]    miss_addr_in , miss_addr  ;
    logic           miss_wrap_f2 ;
    logic           ifc_fetch_req_f2_raw;
@@ -1798,8 +1798,8 @@ import eh2_pkg::*;
    logic    sel_hold_imb     ;
 
    logic         sel_hold_imb_scnd;
-   logic  [31:1] imb_scnd_in;
-   logic  [31:1] imb_scnd_ff;
+   logic  [63:1] imb_scnd_in;
+   logic  [63:1] imb_scnd_ff;
    logic         uncacheable_miss_scnd_in ;
    logic         uncacheable_miss_scnd_ff ;
 
@@ -1940,7 +1940,7 @@ import eh2_pkg::*;
 
    rvdff_fpga #(1)  unc_miss_scnd_ff                         (.*, .clk(fetch_f1_f2_c1_clk), .clken(fetch_f1_f2_c1_clken), .rawclk(clk),  .din (uncacheable_miss_scnd_in), .dout(uncacheable_miss_scnd_ff));
 
-   rvdffpcie  #(31) imb_f2_scnd_ff                           (.*, .en(fetch_f1_f2_c1_clken), .din ({imb_scnd_in[31:1]}), .dout({imb_scnd_ff[31:1]}));
+   rvdffpcie #(63) imb_f2_scnd_ff                           (.*, .en(fetch_f1_f2_c1_clken), .din ({imb_scnd_in[63:1]}), .dout({imb_scnd_ff[63:1]}));
 
    rvdff_fpga #(pt.ICACHE_STATUS_BITS)  mb_rep_wayf2_scnd_ff (.*, .clk(fetch_f1_f2_c1_clk), .clken(fetch_f1_f2_c1_clken), .rawclk(clk),  .din ({way_status_mb_scnd_in[pt.ICACHE_STATUS_BITS-1:0]}), .dout({way_status_mb_scnd_ff[pt.ICACHE_STATUS_BITS-1:0]}));
    rvdff_fpga #(pt.ICACHE_NUM_WAYS)     mb_tagv_scnd_ff      (.*, .clk(fetch_f1_f2_c1_clk), .clken(fetch_f1_f2_c1_clken), .rawclk(clk),  .din ({tagv_mb_scnd_in[pt.ICACHE_NUM_WAYS-1:0]}), .dout({tagv_mb_scnd_ff[pt.ICACHE_NUM_WAYS-1:0]}));
@@ -1975,8 +1975,8 @@ import eh2_pkg::*;
                                                          miss_pending ? tagv_mb_ff[pt.ICACHE_NUM_WAYS-1:0]  : ({ic_tag_valid[pt.ICACHE_NUM_WAYS-1:0]} & {pt.ICACHE_NUM_WAYS{~reset_all_tags}}) ;
 
    assign uncacheable_miss_in   = scnd_miss_req ? uncacheable_miss_scnd_ff : sel_hold_imb ? uncacheable_miss_ff : ifc_fetch_uncacheable_f1 ;
-   assign imb_in[31:1]          = scnd_miss_req ? imb_scnd_ff[31:1]        : sel_hold_imb ? imb_ff[31:1] : {fetch_addr_f1[31:1]} ;
-   assign imb_scnd_in[31:1]     = sel_hold_imb_scnd ? imb_scnd_ff[31:1] : {fetch_addr_f1[31:1]} ;
+   assign imb_in[63:1]          = scnd_miss_req ? imb_scnd_ff[63:1]        : sel_hold_imb ? imb_ff[63:1] : {fetch_addr_f1[63:1]} ;
+   assign imb_scnd_in[63:1]     = sel_hold_imb_scnd ? imb_scnd_ff[63:1] : {fetch_addr_f1[63:1]} ;
    assign mb_ff_en              = fetch_tid_f1 | scnd_miss_req;
 
    assign reset_ic_in           = miss_pending  &  ~scnd_miss_req_q & (reset_all_tags |  reset_ic_ff) ;
@@ -1988,7 +1988,7 @@ import eh2_pkg::*;
 
    rvdff_fpga #(1)  unc_miss_ff      (.*, .clk(fetch_f1_f2_c1_clk),  .clken(fetch_f1_f2_c1_clken), .rawclk(clk),  .din (uncacheable_miss_in), .dout(uncacheable_miss_ff));
 
-   rvdffpcie #(31) imb_f2_ff         (.*,  .en(fetch_f1_f2_c1_clken & mb_ff_en), .din ({imb_in[31:1]}), .dout({imb_ff[31:1]}));   // update the miss buffer only when my thread misses
+   rvdffpcie #(63) imb_f2_ff         (.*,  .en(fetch_f1_f2_c1_clken & mb_ff_en), .din ({imb_in[63:1]}), .dout({imb_ff[63:1]}));   // update the miss buffer only when my thread misses
 
 
 // Add miss address.
@@ -2017,19 +2017,19 @@ import eh2_pkg::*;
    rvdff #(1) precrit_byp_ff         (.*, .clk(active_clk),  .din (ifu_miss_state_pre_crit), .dout(ifu_miss_state_pre_crit_ff));
 
    assign sel_mb_addr  = ((miss_pending & write_ic_16_bytes & ~uncacheable_miss_ff) | reset_tag_valid_for_miss) ;
-   assign ifu_ic_rw_int_addr[31:1] = ({31{ sel_mb_addr}}  &  {imb_ff[31:pt.ICACHE_BEAT_ADDR_HI+1] , ic_wr_addr_bits_hi_3[pt.ICACHE_BEAT_ADDR_HI:3] , imb_ff[2:1]})  |
-                                     ({31{~sel_mb_addr}}  &  fetch_addr_f1[31:1] )   ;
+   assign ifu_ic_rw_int_addr[63:1] = ({63{ sel_mb_addr}}  &  {32'b0, imb_ff[31:pt.ICACHE_BEAT_ADDR_HI+1] , ic_wr_addr_bits_hi_3[pt.ICACHE_BEAT_ADDR_HI:3] , imb_ff[2:1]})  |
+                                     ({63{~sel_mb_addr}}  &  fetch_addr_f1[63:1] )   ;
 
    assign sel_mb_status_addr  = ((miss_pending & write_ic_16_bytes & ~uncacheable_miss_ff & last_beat & bus_ifu_wr_en_ff_q) | reset_tag_valid_for_miss) ;
-   assign ifu_status_wr_addr[31:1] = {imb_ff[31:pt.ICACHE_BEAT_ADDR_HI+1], ic_wr_addr_bits_hi_3[pt.ICACHE_BEAT_ADDR_HI:3], imb_ff[2:1]};
-   assign ifu_status_up_addr[31:1] = ifu_fetch_addr_int_f2[31:1];
+   assign ifu_status_wr_addr[63:1] = {32'b0, imb_ff[31:pt.ICACHE_BEAT_ADDR_HI+1], ic_wr_addr_bits_hi_3[pt.ICACHE_BEAT_ADDR_HI:3], imb_ff[2:1]};
+   assign ifu_status_up_addr[63:1] = ifu_fetch_addr_int_f2[63:1];
 
 
 
 
    assign ifu_ic_req_addr_f2[31:3]  = {miss_addr[31:pt.ICACHE_BEAT_ADDR_HI+1] , ic_req_addr_bits_hi_3[pt.ICACHE_BEAT_ADDR_HI:3] };
   // Please keep this for reference
-  assign  miss_address[31:1]  = (((miss_state==HIT_U_MISS)  & ~(bus_ifu_wr_en_ff & last_beat))) | (miss_state == SCND_MISS) ? imb_scnd_ff[31:1] : imb_ff[31:1] ;
+  assign  miss_address[63:1]  = (((miss_state==HIT_U_MISS)  & ~(bus_ifu_wr_en_ff & last_beat))) | (miss_state == SCND_MISS) ? imb_scnd_ff[63:1] : imb_ff[63:1] ;
 
   rvdff #(1) sel_mb_ff (.*, .clk(active_clk),  .din (sel_mb_addr), .dout(sel_mb_addr_ff));
 

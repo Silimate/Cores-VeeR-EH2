@@ -42,9 +42,9 @@ import eh2_pkg::*;
 
    input logic dec_tlu_dec_clk_override,
 
-   input logic [31:1] rst_vec, // reset vector, from core pins
+   input logic [63:1] rst_vec, // reset vector, from core pins
    input logic        nmi_int_sync, // nmi pin
-   input logic [31:1] nmi_vec, // nmi vector
+   input logic [63:1] nmi_vec, // nmi vector
    input logic  i_cpu_halt_req,    // Asynchronous Halt request to CPU
    input logic  i_cpu_run_req,     // Asynchronous Restart request to CPU
    input logic mhartstart_csr,    // Start valid
@@ -89,7 +89,7 @@ import eh2_pkg::*;
    input logic dec_tlu_br1_error_e4,
    input logic dec_tlu_br1_start_error_e4,
 
-   input logic [31:1] lsu_fir_addr, // Fast int address
+   input logic [63:1] lsu_fir_addr, // Fast int address
    input logic [1:0]  lsu_fir_error, // Fast int lookup error
 
    input logic mice_ce_req,
@@ -112,7 +112,7 @@ import eh2_pkg::*;
    input logic        dec_i0_csr_wen_wb,      // csr write enable at wb
    input logic [11:0] dec_i0_csr_rdaddr_d,      // read address for csr
    input logic [11:0] dec_i0_csr_wraddr_wb,      // write address for csr
-   input logic [31:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
+   input logic [63:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
    input logic        dec_i0_csr_is_mcpc_e4,     // csr address is to MCPC
 
    input logic        dec_csr_stall_int_ff, // csr is mie/mstatus
@@ -122,14 +122,14 @@ import eh2_pkg::*;
    input logic dec_tlu_i0_valid_e4, // pipe 0 op at e4 is valid
    input logic dec_tlu_i1_valid_e4, // pipe 1 op at e4 is valid
 
-   input logic [31:1] exu_npc_e4, // for NPC tracking
+   input logic [63:1] exu_npc_e4, // for NPC tracking
    input logic exu_i0_flush_lower_e4,       // pipe 0 branch mp flush
    input logic exu_i1_flush_lower_e4,       // pipe 1 branch mp flush
-   input logic [31:1] exu_i0_flush_path_e4, // pipe 0 correct path for mp, merge with lower path
-   input logic [31:1] exu_i1_flush_path_e4, // pipe 1 correct path for mp, merge with lower path
+   input logic [63:1] exu_i0_flush_path_e4, // pipe 0 correct path for mp, merge with lower path
+   input logic [63:1] exu_i1_flush_path_e4, // pipe 1 correct path for mp, merge with lower path
 
-   input logic [31:1] dec_tlu_i0_pc_e4, // for PC/NPC tracking
-   input logic [31:1] dec_tlu_i1_pc_e4, // for PC/NPC tracking
+   input logic [63:1] dec_tlu_i0_pc_e4, // for PC/NPC tracking
+   input logic [63:1] dec_tlu_i1_pc_e4, // for PC/NPC tracking
 
    input eh2_trap_pkt_t dec_tlu_packet_e4, // exceptions known at decode
 
@@ -207,14 +207,14 @@ import eh2_pkg::*;
    output logic [3:0] tlu_meicurpl, // to PIC
    output logic [3:0] tlu_meipt, // to PIC
 
-   output logic [31:0] csr_rddata_d,      // csr read data at wb
+   output logic [63:0] csr_rddata_d,      // csr read data at wb
 
    output logic tlu_i0_kill_writeb_wb,    // I0 is flushed, don't writeback any results to arch state
    output logic tlu_i1_kill_writeb_wb,    // I1 is flushed, don't writeback any results to arch state
 
    output logic dec_tlu_flush_lower_wb,       // commit has a flush (exception, int, mispredict at e4)
    output logic dec_tlu_flush_mp_wb,          // flush is due to e4 mp
-   output logic [31:1] dec_tlu_flush_path_wb, // flush pc
+   output logic [63:1] dec_tlu_flush_path_wb, // flush pc
 
    output logic dec_tlu_flush_lower_wb1,
    output logic dec_tlu_fence_i_wb,           // flush is a fence_i rfnpc, flush icache
@@ -281,7 +281,7 @@ import eh2_pkg::*;
    logic tlu_i0_kill_writeb_e4, tlu_i1_kill_writeb_e4;
    logic [1:0]  mstatus_ns, mstatus;
    logic mstatus_mie_ns;
-   logic [30:0] mtvec_ns, mtvec;
+   logic [62:0] mtvec_ns, mtvec;
    logic [15:2] dcsr_ns, dcsr;
    logic [5:0] mip_ns, mip;
    logic [5:0] mie_ns, mie;
@@ -289,7 +289,7 @@ import eh2_pkg::*;
    logic [31:0] mcycleh_ns, mcycleh;
    logic [31:0] minstretl_ns, minstretl;
    logic [31:0] minstreth_ns, minstreth;
-   logic [31:0] mscratch;
+   logic [63:0] mscratch;
    logic [31:0] mhpmc3, mhpmc3_ns, mhpmc4, mhpmc4_ns, mhpmc5, mhpmc5_ns, mhpmc6, mhpmc6_ns;
    logic [31:0] mhpmc3h, mhpmc3h_ns, mhpmc4h, mhpmc4h_ns, mhpmc5h, mhpmc5h_ns, mhpmc6h, mhpmc6h_ns;
    logic [9:0]  mhpme3, mhpme4, mhpme5, mhpme6;
@@ -302,19 +302,19 @@ import eh2_pkg::*;
    logic mdseac_locked_ns, mdseac_locked_f, mdseac_en, nmi_lsu_detected;
    logic        wr_dicawics_wb, wr_dicad0_wb, wr_dicad0h_wb, wr_dicad1_wb;
    logic [31:0] dicad0_ns, dicad0, dicad0h_ns, dicad0h, dicad1;
-   logic [31:1] mepc_ns, mepc;
-   logic [31:1] dpc_ns, dpc;
+   logic [63:1] mepc_ns, mepc;
+   logic [63:1] dpc_ns, dpc;
    logic [31:0] mcause_ns, mcause;
    logic [3:0] mscause_ns, mscause, mscause_type, ifu_mscause;
-   logic [31:0] mtval_ns, mtval;
+   logic [63:0] mtval_ns, mtval;
    logic       mret_wb;
    logic dec_pause_state_f, tlu_wr_pause_wb_f, pause_expired_e4, pause_expired_wb;
    logic       tlu_flush_lower_e4, tlu_flush_lower_wb, tlu_flush_lower_wb1, tlu_flush_mp_e4;
-   logic [31:1] tlu_flush_path_e4, tlu_flush_path_wb;
+   logic [63:1] tlu_flush_path_e4, tlu_flush_path_wb;
    logic i0_valid_wb, i1_valid_wb;
    logic [5:1] vectored_cause;
-   logic [31:2] vectored_path;
-   logic [31:1] interrupt_path;
+   logic [63:2] vectored_path;
+   logic [63:1] interrupt_path;
    logic [16:0] dicawics_ns, dicawics;
    logic [6:0]  dicad1_ns, dicad1_raw;
 
@@ -335,7 +335,7 @@ import eh2_pkg::*;
    logic [31:0] minstretl_inc, minstretl_read;
    logic        minstreth_cout_nc;
    logic [31:0] minstreth_inc, minstreth_read;
-   logic [31:1] pc_e4, pc_wb, npc_e4, npc_wb;
+   logic [63:1] pc_e4, pc_wb, npc_e4, npc_wb;
    logic        mtval_capture_pc_wb, mtval_capture_inst_wb, mtval_clear_wb, mtval_capture_pc_plus2_wb;
    logic rfpc_i0_e4, rfpc_i1_e4;
    logic lsu_i0_rfnpc_dc4, lsu_i1_rfnpc_dc4;
@@ -1130,8 +1130,8 @@ end
    // Compute interrupt path:
    // If vectored async is set in mtvec, flush path for interrupts is MTVEC + (4 * CAUSE);
    assign vectored_cause[5:1]  = exc_cause_e4[4:0];
-   assign vectored_path[31:2]  = mtvec[30:1] + {25'b0, vectored_cause[5:1]};
-   assign interrupt_path[31:1] = take_nmi ? nmi_vec[31:1] : ((mtvec[0] == 1'b1) ? {vectored_path[31:2], 1'b0} : {mtvec[30:1], 1'b0});
+   assign vectored_path[63:2]  = mtvec[62:1] + {57'b0, vectored_cause[5:1]};
+   assign interrupt_path[63:1] = take_nmi ? nmi_vec[63:1] : ((mtvec[0] == 1'b1) ? {vectored_path[63:2], 1'b0} : {mtvec[62:1], 1'b0});
 
    assign sel_npc_e4 = lsu_i0_rfnpc_dc4 | (lsu_i1_rfnpc_dc4 & tlu_i1_commit_cmt) | fence_i_e4 | iccm_repair_state_rfnpc | (i_cpu_run_req_d1 & ~interrupt_valid) | (rfpc_i0_e4 & ~tlu_i0_valid_e4);
    assign sel_npc_wb = (i_cpu_run_req_d1 & pmu_fw_tlu_halted_f) | pause_expired_e4;
@@ -1152,30 +1152,30 @@ end
 
    assign tlu_flush_lower_e4 = interrupt_valid | mret_e4 | synchronous_flush_e4 | take_halt | take_reset | take_ext_int_start;
 
-   assign tlu_flush_path_e4[31:1] = take_reset ? rst_vec[31:1] :
+   assign tlu_flush_path_e4[63:1] = take_reset ? rst_vec[63:1] :
 
-                                     (({31{sel_fir_addr}} & lsu_fir_addr[31:1]) |
-                                      ({31{~take_nmi & i0_mp_e4}} & exu_i0_flush_path_e4[31:1]) |
-                                      ({31{~take_nmi & ~i0_mp_e4 & i1_mp_e4 & ~rfpc_i0_e4 & ~lsu_i0_exc_dc4}} & exu_i1_flush_path_e4[31:1]) |
-                                      ({31{~take_nmi & sel_npc_e4}} & npc_e4[31:1]) |
-                                      ({31{~take_nmi & rfpc_i0_e4 & tlu_i0_valid_e4 & ~sel_npc_e4}} & dec_tlu_i0_pc_e4[31:1]) |
-                                      ({31{~take_nmi & rfpc_i1_e4}} & dec_tlu_i1_pc_e4[31:1]) |
-                                      ({31{interrupt_valid & ~sel_fir_addr}} & interrupt_path[31:1]) |
-                                      ({31{(i0_exception_valid_e4 | lsu_exc_valid_e4 |
-                                            (trigger_hit_e4 & ~trigger_hit_dmode_e4)) & ~interrupt_valid & ~sel_fir_addr}} & {mtvec[30:1],1'b0}) |
-                                      ({31{~take_nmi & mret_e4 & ~wr_mepc_wb}} & mepc[31:1]) |
-                                      ({31{~take_nmi & debug_resume_req_f}} & dpc[31:1]) |
-                                      ({31{~take_nmi & sel_npc_wb}} & npc_wb[31:1]) |
-                                      ({31{~take_nmi & mret_e4 & wr_mepc_wb}} & dec_i0_csr_wrdata_wb[31:1]) );
+                                     (({63{sel_fir_addr}} & lsu_fir_addr[63:1]) |
+                                      ({63{~take_nmi & i0_mp_e4}} & exu_i0_flush_path_e4[63:1]) |
+                                      ({63{~take_nmi & ~i0_mp_e4 & i1_mp_e4 & ~rfpc_i0_e4 & ~lsu_i0_exc_dc4}} & exu_i1_flush_path_e4[63:1]) |
+                                      ({63{~take_nmi & sel_npc_e4}} & npc_e4[63:1]) |
+                                      ({63{~take_nmi & rfpc_i0_e4 & tlu_i0_valid_e4 & ~sel_npc_e4}} & dec_tlu_i0_pc_e4[63:1]) |
+                                      ({63{~take_nmi & rfpc_i1_e4}} & dec_tlu_i1_pc_e4[63:1]) |
+                                      ({63{interrupt_valid & ~sel_fir_addr}} & interrupt_path[63:1]) |
+                                      ({63{(i0_exception_valid_e4 | lsu_exc_valid_e4 |
+                                            (trigger_hit_e4 & ~trigger_hit_dmode_e4)) & ~interrupt_valid & ~sel_fir_addr}} & {mtvec[62:1],1'b0}) |
+                                      ({63{~take_nmi & mret_e4 & ~wr_mepc_wb}} & mepc[63:1]) |
+                                      ({63{~take_nmi & debug_resume_req_f}} & dpc[63:1]) |
+                                      ({63{~take_nmi & sel_npc_wb}} & npc_wb[63:1]) |
+                                      ({63{~take_nmi & mret_e4 & wr_mepc_wb}} & dec_i0_csr_wrdata_wb[63:1]) );
 
    assign tlu_flush_mp_e4 = ~take_nmi & (i0_mp_e4 | (i1_mp_e4 & ~rfpc_i0_e4 & ~lsu_i0_exc_dc4));
 
-   rvdffe #(31)  flush_lower_ff (.*, .clk(free_l2clk), .en(tlu_flush_lower_e4),
-                                 .din({tlu_flush_path_e4[31:1]}),
-                                 .dout({tlu_flush_path_wb[31:1]}));
+   rvdffe #(63)  flush_lower_ff (.*, .clk(free_l2clk), .en(tlu_flush_lower_e4),
+                                 .din({tlu_flush_path_e4[63:1]}),
+                                 .dout({tlu_flush_path_wb[63:1]}));
 
    assign dec_tlu_flush_lower_wb = tlu_flush_lower_wb ;
-   assign dec_tlu_flush_path_wb[31:1] = tlu_flush_path_wb[31:1];
+   assign dec_tlu_flush_path_wb[63:1] = tlu_flush_path_wb[63:1];
 
    assign dec_tlu_flush_lower_wb1 = tlu_flush_lower_wb1 ;
 
@@ -1249,8 +1249,8 @@ end
    localparam MTVEC         = 12'h305;
 
    assign wr_mtvec_wb = dec_i0_csr_wen_wb_mod & (dec_i0_csr_wraddr_wb[11:0] == MTVEC);
-   assign mtvec_ns[30:0] = {dec_i0_csr_wrdata_wb[31:2], dec_i0_csr_wrdata_wb[0]} ;
-   rvdffe #(31)  mtvec_ff (.*, .en(wr_mtvec_wb), .din(mtvec_ns[30:0]), .dout(mtvec[30:0]));
+   assign mtvec_ns[62:0] = {dec_i0_csr_wrdata_wb[63:2], dec_i0_csr_wrdata_wb[0]} ;
+   rvdffe #(63)  mtvec_ff (.*, .en(wr_mtvec_wb), .din(mtvec_ns[62:0]), .dout(mtvec[62:0]));
 
    // ----------------------------------------------------------------------
    // MIP (RW)
@@ -1370,11 +1370,11 @@ end
 
    assign wr_mscratch_wb = dec_i0_csr_wen_wb_mod & (dec_i0_csr_wraddr_wb[11:0] == MSCRATCH);
 
-   rvdffe #(32)  mscratch_ff (.*, .en(wr_mscratch_wb), .din(dec_i0_csr_wrdata_wb[31:0]), .dout(mscratch[31:0]));
+   rvdffe #(64)  mscratch_ff (.*, .en(wr_mscratch_wb), .din(dec_i0_csr_wrdata_wb[63:0]), .dout(mscratch[63:0]));
 
    // ----------------------------------------------------------------------
    // MEPC (RW)
-   // [31:1] : Exception PC
+   // [63:1] : Exception PC
    localparam MEPC          = 12'h341;
 
    // NPC
@@ -1385,34 +1385,34 @@ end
    assign sel_hold_npc_e4 = ~sel_exu_npc_e4 & ~sel_flush_npc_e4 & ~sel_i0_npc_e4;
 
 
-   assign npc_e4[31:1] = ( ({31{sel_exu_npc_e4}} & exu_npc_e4[31:1]) |
-                           ({31{sel_i0_npc_e4}} & dec_tlu_i1_pc_e4[31:1]) |
-                           ({31{~mpc_reset_run_req & reset_allowed}} & rst_vec[31:1]) | // init to reset vector for mpc halt on reset case
-                           ({31{(sel_flush_npc_e4)}} & tlu_flush_path_wb[31:1]) |
-                           ({31{(sel_hold_npc_e4)}} & npc_wb[31:1]) );
+   assign npc_e4[63:1] = ( ({63{sel_exu_npc_e4}} & exu_npc_e4[63:1]) |
+                           ({63{sel_i0_npc_e4}} & dec_tlu_i1_pc_e4[63:1]) |
+                           ({63{~mpc_reset_run_req & reset_allowed}} & rst_vec[63:1]) | // init to reset vector for mpc halt on reset case
+                           ({63{(sel_flush_npc_e4)}} & tlu_flush_path_wb[63:1]) |
+                           ({63{(sel_hold_npc_e4)}} & npc_wb[63:1]) );
 
-   rvdffpcie #(31)  npwbc_ff (.*, .en(sel_exu_npc_e4 | sel_flush_npc_e4 | reset_allowed), .din(npc_e4[31:1]), .dout(npc_wb[31:1]));
+   rvdffpcie #(63)  npwbc_ff (.*, .en(sel_exu_npc_e4 | sel_flush_npc_e4 | reset_allowed), .din(npc_e4[63:1]), .dout(npc_wb[63:1]));
 
    // PC has to be captured for exceptions and interrupts. For MRET, we could execute it and then take an
    // interrupt before the next instruction.
    assign pc0_valid_e4 = ~dec_tlu_dbg_halted & tlu_i0_valid_e4;
    assign pc1_valid_e4 = ~dec_tlu_dbg_halted & tlu_i1_valid_e4 & ~lsu_i0_exc_dc4 & ~rfpc_i0_e4 & ~inst_acc_e4 & ~i0_trigger_hit_e4;
 
-   assign pc_e4[31:1] = ( ({31{ pc0_valid_e4 & ~pc1_valid_e4}} & dec_tlu_i0_pc_e4[31:1]) |
-                          ({31{ pc1_valid_e4}} & dec_tlu_i1_pc_e4[31:1]) |
-                          ({31{~pc0_valid_e4 & ~pc1_valid_e4}} & pc_wb[31:1]));
+   assign pc_e4[63:1] = ( ({63{ pc0_valid_e4 & ~pc1_valid_e4}} & dec_tlu_i0_pc_e4[63:1]) |
+                          ({63{ pc1_valid_e4}} & dec_tlu_i1_pc_e4[63:1]) |
+                          ({63{~pc0_valid_e4 & ~pc1_valid_e4}} & pc_wb[63:1]));
 
-   rvdffpcie #(31)  pwbc_ff (.*, .en(pc0_valid_e4 | pc1_valid_e4), .din(pc_e4[31:1]), .dout(pc_wb[31:1]));
+   rvdffpcie #(63)  pwbc_ff (.*, .en(pc0_valid_e4 | pc1_valid_e4), .din(pc_e4[63:1]), .dout(pc_wb[63:1]));
 
    assign wr_mepc_wb = dec_i0_csr_wen_wb_mod & (dec_i0_csr_wraddr_wb[11:0] == MEPC);
 
-   assign mepc_ns[31:1] = ( ({31{i0_exception_valid_wb | lsu_exc_valid_wb | mepc_trigger_hit_sel_pc_wb}} & pc_wb[31:1]) |
-                            ({31{interrupt_valid_wb}} & npc_wb[31:1]) |
-                            ({31{wr_mepc_wb & ~exc_or_int_valid_wb}} & dec_i0_csr_wrdata_wb[31:1]) |
-                            ({31{~wr_mepc_wb & ~exc_or_int_valid_wb}} & mepc[31:1]) );
+   assign mepc_ns[63:1] = ( ({63{i0_exception_valid_wb | lsu_exc_valid_wb | mepc_trigger_hit_sel_pc_wb}} & pc_wb[63:1]) |
+                            ({63{interrupt_valid_wb}} & npc_wb[63:1]) |
+                            ({63{wr_mepc_wb & ~exc_or_int_valid_wb}} & dec_i0_csr_wrdata_wb[63:1]) |
+                            ({63{~wr_mepc_wb & ~exc_or_int_valid_wb}} & mepc[63:1]) );
 
 
-   rvdffe #(31)  mepc_ff (.*, .en(i0_exception_valid_wb | lsu_exc_valid_wb | mepc_trigger_hit_sel_pc_wb | interrupt_valid_wb | wr_mepc_wb), .din(mepc_ns[31:1]), .dout(mepc[31:1]));
+   rvdffe #(63)  mepc_ff (.*, .en(i0_exception_valid_wb | lsu_exc_valid_wb | mepc_trigger_hit_sel_pc_wb | interrupt_valid_wb | wr_mepc_wb), .din(mepc_ns[63:1]), .dout(mepc[63:1]));
 
    // ----------------------------------------------------------------------
    // MCAUSE (RW)
@@ -1472,15 +1472,15 @@ end
    assign mtval_clear_wb = exc_or_int_valid_wb & ~mtval_capture_pc_wb & ~mtval_capture_inst_wb & ~mtval_capture_lsu_wb & ~mepc_trigger_hit_sel_pc_wb;
 
 
-   assign mtval_ns[31:0] = (({32{mtval_capture_pc_wb}} & {pc_wb[31:1], 1'b0}) |
-                            ({32{mtval_capture_pc_plus2_wb}} & {pc_wb[31:1] + 31'b1, 1'b0}) |
-                            ({32{mtval_capture_inst_wb}} & dec_illegal_inst[31:0]) |
-                            ({32{mtval_capture_lsu_wb}} & lsu_error_pkt_addr_wb[31:0]) |
-                            ({32{wr_mtval_wb & ~interrupt_valid_wb}} & dec_i0_csr_wrdata_wb[31:0]) |
-                            ({32{~take_nmi_wb & ~wr_mtval_wb & ~mtval_capture_pc_wb & ~mtval_capture_inst_wb & ~mtval_clear_wb & ~mtval_capture_lsu_wb}} & mtval[31:0]) );
+   assign mtval_ns[63:0] = (({64{mtval_capture_pc_wb}} & {pc_wb[63:1], 1'b0}) |
+                            ({64{mtval_capture_pc_plus2_wb}} & {pc_wb[63:1] + 63'b1, 1'b0}) |
+                            ({64{mtval_capture_inst_wb}} & {32'b0, dec_illegal_inst[31:0]}) |
+                            ({64{mtval_capture_lsu_wb}} & {32'b0, lsu_error_pkt_addr_wb[31:0]}) |
+                            ({64{wr_mtval_wb & ~interrupt_valid_wb}} & dec_i0_csr_wrdata_wb[63:0]) |
+                            ({64{~take_nmi_wb & ~wr_mtval_wb & ~mtval_capture_pc_wb & ~mtval_capture_inst_wb & ~mtval_clear_wb & ~mtval_capture_lsu_wb}} & mtval[63:0]) );
 
 
-   rvdffe #(32)  mtval_ff (.*, .en(tlu_flush_lower_wb | wr_mtval_wb), .din(mtval_ns[31:0]), .dout(mtval[31:0]));
+   rvdffe #(64)  mtval_ff (.*, .en(tlu_flush_lower_wb | wr_mtval_wb), .din(mtval_ns[63:0]), .dout(mtval[63:0]));
 
    // ----------------------------------------------------------------------
    // MCPC (RW) Pause counter
@@ -1576,7 +1576,7 @@ end
 
    // ----------------------------------------------------------------------
    // MEICPCT (Capture CLAIMID in MEIHAP and PL in MEICIDPL
-   // [31:1] : Reserved (read 0x0)
+   // [63:1] : Reserved (read 0x0)
    // [0]    : Capture (W1, Read 0)
    localparam MEICPCT       = 12'hbca;
 
@@ -1651,11 +1651,11 @@ end
    assign dpc_capture_npc = dbg_tlu_halted & ~dbg_tlu_halted_f & ~request_debug_mode_done_f;
    assign dpc_capture_pc = request_debug_mode_wb;
 
-   assign dpc_ns[31:1] = ( ({31{~dpc_capture_pc & ~dpc_capture_npc & wr_dpc_wb}} & dec_i0_csr_wrdata_wb[31:1]) |
-                           ({31{dpc_capture_pc}} & pc_wb[31:1]) |
-                           ({31{~dpc_capture_pc & dpc_capture_npc}} & npc_wb[31:1]) );
+   assign dpc_ns[63:1] = ( ({63{~dpc_capture_pc & ~dpc_capture_npc & wr_dpc_wb}} & dec_i0_csr_wrdata_wb[63:1]) |
+                           ({63{dpc_capture_pc}} & pc_wb[63:1]) |
+                           ({63{~dpc_capture_pc & dpc_capture_npc}} & npc_wb[63:1]) );
 
-   rvdffe #(31)  dpc_ff (.*, .en(wr_dpc_wb | dpc_capture_pc | dpc_capture_npc), .din(dpc_ns[31:1]), .dout(dpc[31:1]));
+   rvdffe #(63)  dpc_ff (.*, .en(wr_dpc_wb | dpc_capture_pc | dpc_capture_npc), .din(dpc_ns[63:1]), .dout(dpc[63:1]));
 
 
     // ----------------------------------------------------------------------
@@ -2345,6 +2345,13 @@ end
                                   ({32{csr_rd.csr_mfdhs}}     & {30'b0, mfdhs[1:0]}) |
                                   ({32{dec_timer_read_d}} & dec_timer_rddata_d[31:0])
                                   );
+
+   // Upper 32 bits of XLEN (RV64) CSR reads; all other CSRs read as zero-extended
+   assign csr_rddata_d[63:32] = ( ({32{csr_rd.csr_mepc}}     & mepc[63:32]) |
+                                  ({32{csr_rd.csr_dpc}}      & dpc[63:32]) |
+                                  ({32{csr_rd.csr_mtvec}}    & mtvec[62:31]) |
+                                  ({32{csr_rd.csr_mscratch}} & mscratch[63:32]) |
+                                  ({32{csr_rd.csr_mtval}}    & mtval[63:32]) );
 //   end // block: CSR_rd_mux
 
 endmodule // eh2_dec_tlu_ctl
@@ -2362,7 +2369,7 @@ import eh2_pkg::*;
    input logic        dec_i0_csr_wen_wb_mod,      // csr write enable at wb
 
    input logic [11:0] dec_i0_csr_wraddr_wb,      // write address for csr
-   input logic [31:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
+   input logic [63:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
 
    input eh2_csr_tlu_pkt_t csr_rd, // csr decodes
 

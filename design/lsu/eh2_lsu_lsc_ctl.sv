@@ -59,11 +59,11 @@ import eh2_pkg::*;
    input logic                   lsu_store_c1_dc2_clk,
    input logic                   lsu_store_c1_dc3_clk,
 
-   input logic [31:0]            i0_result_e4_eff,
-   input logic [31:0]            i1_result_e4_eff,
-   input logic [31:0]            i0_result_e2,
-   input logic [31:0]            exu_lsu_rs1_d, // address
-   input logic [31:0]            exu_lsu_rs2_d, // store data
+   input logic [63:0]            i0_result_e4_eff,
+   input logic [63:0]            i1_result_e4_eff,
+   input logic [63:0]            i0_result_e2,
+   input logic [63:0]            exu_lsu_rs1_d, // address
+   input logic [63:0]            exu_lsu_rs2_d, // store data
    input logic [11:0]            dec_lsu_offset_d,
    input logic [31:0]            dec_tlu_mrac_ff,           // CSR read
 
@@ -86,8 +86,8 @@ import eh2_pkg::*;
    input  logic [31:0]           lsu_dccm_data_corr_dc3,
    input  logic [31:0]           picm_rd_data_dc3,
    input  logic [31:0]           bus_read_data_dc3,
-   output logic [31:0]           lsu_result_dc3,
-   output logic [31:0]           lsu_result_corr_dc4,   // This is the ECC corrected data going to RF
+   output logic [63:0]           lsu_result_dc3,
+   output logic [63:0]           lsu_result_corr_dc4,   // This is the ECC corrected data going to RF
    output logic [31:0]           lsu_rs1_dc1,
 
    // lsu address down the pipe
@@ -110,7 +110,7 @@ import eh2_pkg::*;
    output logic                  lsu_single_ecc_error_incr,
    output eh2_lsu_error_pkt_t   lsu_error_pkt_dc3,
 
-   output logic [31:1]           lsu_fir_addr,        // fast interrupt address
+   output logic [63:1]           lsu_fir_addr,        // fast interrupt address
    output logic [1:0]            lsu_fir_error,       // Error during fast interrupt lookup
 
    output logic                  core_ldst_dual_dc1,
@@ -192,7 +192,7 @@ import eh2_pkg::*;
    logic               fir_dccm_access_error_dc3, fir_nondccm_access_error_dc3;
    logic [1:0]         lsu_fir_error_dc3;
 
-   logic [31:0]        lsu_result_corr_dc3;
+   logic [63:0]        lsu_result_corr_dc3;
    logic [THREADS-1:0] lr_reset;   // set and reset logic
 
 
@@ -295,19 +295,21 @@ import eh2_pkg::*;
                                          ({32{addr_in_dccm_dc3}}  & lsu_dccm_data_corr_dc3);
 
    // this result must look at prior stores and merge them in. Qualified with valid for power
-   assign lsu_result_dc3[31:0] = ({32{lsu_pkt_dc3.valid & lsu_pkt_dc3.load &  lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {24'b0,lsu_ld_datafn_dc3[7:0]}) |
-                                 ({32{lsu_pkt_dc3.valid & lsu_pkt_dc3.load &  lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {16'b0,lsu_ld_datafn_dc3[15:0]}) |
-                                 ({32{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & ~lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {{24{  lsu_ld_datafn_dc3[7]}}, lsu_ld_datafn_dc3[7:0]}) |
-                                 ({32{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & ~lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {{16{  lsu_ld_datafn_dc3[15]}},lsu_ld_datafn_dc3[15:0]}) |
-                                 ({32{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & lsu_pkt_dc3.word}} &                       lsu_ld_datafn_dc3[31:0]);
+   assign lsu_result_dc3[63:0] = ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load &  lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {56'b0,lsu_ld_datafn_dc3[7:0]}) |
+                                 ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load &  lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {48'b0,lsu_ld_datafn_dc3[15:0]}) |
+                                 ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & ~lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {{56{  lsu_ld_datafn_dc3[7]}}, lsu_ld_datafn_dc3[7:0]}) |
+                                 ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & ~lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {{48{  lsu_ld_datafn_dc3[15]}},lsu_ld_datafn_dc3[15:0]}) |
+                                 ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load &  lsu_pkt_dc3.unsign & lsu_pkt_dc3.word}} & {32'b0, lsu_ld_datafn_dc3[31:0]}) |
+                                 ({64{lsu_pkt_dc3.valid & lsu_pkt_dc3.load & ~lsu_pkt_dc3.unsign & lsu_pkt_dc3.word}} & {{32{  lsu_ld_datafn_dc3[31]}},lsu_ld_datafn_dc3[31:0]});
 
-   assign lsu_result_corr_dc3[31:0] = ({32{ lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {24'b0,lsu_ld_datafn_corr_dc3[7:0]}) |
-                                      ({32{ lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {16'b0,lsu_ld_datafn_corr_dc3[15:0]}) |
-                                      ({32{~lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {{24{  lsu_ld_datafn_corr_dc3[7]}}, lsu_ld_datafn_corr_dc3[7:0]}) |
-                                      ({32{~lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {{16{  lsu_ld_datafn_corr_dc3[15]}},lsu_ld_datafn_corr_dc3[15:0]}) |
-                                      ({32{lsu_pkt_dc3.word}} &                       lsu_ld_datafn_corr_dc3[31:0]);
+   assign lsu_result_corr_dc3[63:0] = ({64{ lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {56'b0,lsu_ld_datafn_corr_dc3[7:0]}) |
+                                      ({64{ lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {48'b0,lsu_ld_datafn_corr_dc3[15:0]}) |
+                                      ({64{~lsu_pkt_dc3.unsign & lsu_pkt_dc3.by  }} & {{56{  lsu_ld_datafn_corr_dc3[7]}}, lsu_ld_datafn_corr_dc3[7:0]}) |
+                                      ({64{~lsu_pkt_dc3.unsign & lsu_pkt_dc3.half}} & {{48{  lsu_ld_datafn_corr_dc3[15]}},lsu_ld_datafn_corr_dc3[15:0]}) |
+                                      ({64{ lsu_pkt_dc3.unsign & lsu_pkt_dc3.word}} & {32'b0, lsu_ld_datafn_corr_dc3[31:0]}) |
+                                      ({64{~lsu_pkt_dc3.unsign & lsu_pkt_dc3.word}} & {{32{  lsu_ld_datafn_corr_dc3[31]}},lsu_ld_datafn_corr_dc3[31:0]});
 
-   assign lsu_fir_addr[31:1]     = lsu_result_corr_dc4[31:1] & {31{lsu_pkt_dc4.valid & lsu_pkt_dc4.fast_int}};
+   assign lsu_fir_addr[63:1]     = lsu_result_corr_dc4[63:1] & {63{lsu_pkt_dc4.valid & lsu_pkt_dc4.fast_int}};
    assign lsu_fir_error_dc3[1:0] = fir_nondccm_access_error_dc3 ? 2'b11 : (fir_dccm_access_error_dc3 ? 2'b10 : ((lsu_pkt_dc3.fast_int & lsu_double_ecc_error_dc3) ? 2'b01 : 2'b00));
 
    // Interrupt as a flush source allows the WB to occur
@@ -329,7 +331,7 @@ import eh2_pkg::*;
 
 
    // Flops
-   rvdffe #(32) lsu_result_corr_dc4ff (.*, .din(lsu_result_corr_dc3[31:0]), .dout(lsu_result_corr_dc4[31:0]), .en((lsu_pkt_dc3.valid & lsu_pkt_dc3.load) | clk_override));
+   rvdffe #(64) lsu_result_corr_dc4ff (.*, .din(lsu_result_corr_dc3[63:0]), .dout(lsu_result_corr_dc4[63:0]), .en((lsu_pkt_dc3.valid & lsu_pkt_dc3.load) | clk_override));
 
    // C2 clock for valid and C1 for other bits of packet
    rvdff #(1) lsu_pkt_vlddc1ff (.*, .din(lsu_pkt_dc1_in.valid), .dout(lsu_pkt_dc1_pre.valid), .clk(lsu_c2_dc1_clk));

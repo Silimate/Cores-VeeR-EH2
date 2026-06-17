@@ -45,11 +45,11 @@ import eh2_pkg::*;
    input logic        exu_i0_br_call_e4, // i0 branch commit is a call
    input logic        exu_i1_br_call_e4, // i1 branch commit is a call
 
-   input logic [pt.NUM_THREADS-1:0][31:1] exu_flush_path_final, // flush fetch address
-   input logic [pt.NUM_THREADS-1:0][31:1] dec_tlu_flush_path_wb, // flush fetch address
+   input logic [pt.NUM_THREADS-1:0][63:1] exu_flush_path_final, // flush fetch address
+   input logic [pt.NUM_THREADS-1:0][63:1] dec_tlu_flush_path_wb, // flush fetch address
 
    input logic [pt.NUM_THREADS-1:0]             exu_flush_final_early,              // Pipe is being flushed this cycle
-   input logic [pt.NUM_THREADS-1:0][31:1]       exu_flush_path_final_early,         // Target for the oldest flush source
+   input logic [pt.NUM_THREADS-1:0][63:1]       exu_flush_path_final_early,         // Target for the oldest flush source
 
 `ifdef REAL_COMM_RS
    input logic        exu_flush_upper_e2,    // flush upper, either i0 or i1
@@ -218,8 +218,8 @@ import eh2_pkg::*;
    output logic                     iccm_dma_sb_error,   // Single Bit ECC error from a DMA access
    output logic  [pt.NUM_THREADS-1:0] [31:0] ifu_i0_instr,   // Instruction 0 . From Aligner to Decode
    output logic  [pt.NUM_THREADS-1:0] [31:0] ifu_i1_instr,   // Instruction 1 . From Aligner to Decode
-   output logic  [pt.NUM_THREADS-1:0] [31:1] ifu_i0_pc,      // Instruction 0 pc. From Aligner to Decode
-   output logic  [pt.NUM_THREADS-1:0] [31:1] ifu_i1_pc,      // Instruction 1 pc. From Aligner to Decode
+   output logic  [pt.NUM_THREADS-1:0] [63:1] ifu_i0_pc,      // Instruction 0 pc. From Aligner to Decode
+   output logic  [pt.NUM_THREADS-1:0] [63:1] ifu_i1_pc,      // Instruction 1 pc. From Aligner to Decode
    output logic  [pt.NUM_THREADS-1:0] ifu_i0_pc4,           // Instruction 0 is 4 byte. From Aligner to Decode
    output logic  [pt.NUM_THREADS-1:0] ifu_i1_pc4,           // Instruction 1 is 4 byte. From Aligner to Decode
    output eh2_predecode_pkt_t  [pt.NUM_THREADS-1:0] ifu_i0_predecode,
@@ -282,9 +282,9 @@ import eh2_pkg::*;
    logic                   ifc_fetch_uncacheable_f1;
 
    logic [3:0]   ifu_fetch_val;  // valids on a 2B boundary, left justified [7] implies valid fetch
-   logic [31:1]  ifu_fetch_pc;   // starting pc of fetch
+   logic [63:1]  ifu_fetch_pc;   // starting pc of fetch
 
-   logic [31:1] ifc_fetch_addr_bf, ifc_fetch_addr_f1, ifc_fetch_addr_f2;
+   logic [63:1] ifc_fetch_addr_bf, ifc_fetch_addr_f1, ifc_fetch_addr_f2;
 
    logic [pt.NUM_THREADS-1:0]   ic_write_stall_thr;
    logic        ic_dma_active;
@@ -308,7 +308,7 @@ import eh2_pkg::*;
 
 
    // fetch control
-   logic [pt.NUM_THREADS-1:0] [31:1] fetch_addr_bf, fetch_addr_f1, fetch_addr_f2; // fetch address
+   logic [pt.NUM_THREADS-1:0] [63:1] fetch_addr_bf, fetch_addr_f1, fetch_addr_f2; // fetch address
    logic [pt.NUM_THREADS-1:0] fetch_uncacheable_f1, fetch_req_bf, fetch_req_f1, fetch_req_f1_raw, fetch_req_f2,
                               iccm_access_f1, region_acc_fault_f1, dma_access_ok,
                               ifc_ready;
@@ -331,8 +331,8 @@ logic  fetch_tid_f1 ;
    logic [pt.NUM_THREADS-1:0] i0_dbecc;                                      // Instruction 0 has double bit ecc error
    logic [pt.NUM_THREADS-1:0] [31:0] i0_instr;                               // Instruction 0
    logic [pt.NUM_THREADS-1:0] [31:0] i1_instr;                               // Instruction 1
-   logic [pt.NUM_THREADS-1:0] [31:1] i0_pc;                                  // Instruction 0 PC
-   logic [pt.NUM_THREADS-1:0] [31:1] i1_pc;                                  // Instruction 1 PC
+   logic [pt.NUM_THREADS-1:0] [63:1] i0_pc;                                  // Instruction 0 PC
+   logic [pt.NUM_THREADS-1:0] [63:1] i1_pc;                                  // Instruction 1 PC
    logic [pt.NUM_THREADS-1:0] i0_pc4;
    logic [pt.NUM_THREADS-1:0] i1_pc4;
    eh2_predecode_pkt_t [pt.NUM_THREADS-1:0] i0_predecode;
@@ -359,7 +359,7 @@ logic  fetch_tid_f1 ;
    logic [pt.NUM_THREADS-1:0] [15:0] i1_cinst;                               // 16b compress inst for i1
    logic [3:0]  ifu_bp_way_f2; // way indication; right justified
    logic  ifu_bp_kill_next_f2; // kill next fetch; taken target found
-   logic [31:1] ifu_bp_btb_target_f2; //  predicted target PC
+   logic [63:1] ifu_bp_btb_target_f2; //  predicted target PC
    logic [3:1]  ifu_bp_inst_mask_f2; // tell ic which valids to kill because of a taken branch; right justified
 
    logic [3:0]  ifu_bp_hist1_f2; // history counters for all 4 potential branches; right justified
@@ -457,8 +457,8 @@ logic  fetch_tid_f1 ;
 
 
    assign ifc_fetch_uncacheable_f1 = fetch_uncacheable_f1[ifc_select_tid_f1];
-   assign ifc_fetch_addr_f1[31:1]  = fetch_addr_f1[ifc_select_tid_f1];
-   assign ifc_fetch_addr_bf[31:1]  = fetch_addr_bf[ifc_select_tid_bf];
+   assign ifc_fetch_addr_f1[63:1]  = fetch_addr_f1[ifc_select_tid_f1];
+   assign ifc_fetch_addr_bf[63:1]  = fetch_addr_bf[ifc_select_tid_bf];
    assign ifc_fetch_req_f1 = fetch_req_f1[ifc_select_tid_f1];
    assign ifc_fetch_req_f1_raw = fetch_req_f1_raw[ifc_select_tid_f1];
 
@@ -505,9 +505,9 @@ logic  fetch_tid_f1 ;
      eh2_ifu_aln_ctl #(.pt(pt)) aln (.clk               (active_thread_l2clk[i]),
                                       .ifu_fetch_val           ((ifu_fetch_tid==1'(i))?ifu_fetch_val[3:0]:4'b0),
                                       .ifu_fetch_data          ((ifu_fetch_tid==1'(i))?ifu_fetch_data[63:0]:64'b0),
-                                      .ifu_fetch_pc            (fetch_addr_f2[i][31:1]),
+                                      .ifu_fetch_pc            (fetch_addr_f2[i][63:1]),
                                       .ifu_bp_fghr_f2          ((ifu_fetch_tid==1'(i))?ifu_bp_fghr_f2[pt.BHT_GHR_SIZE-1:0]:{pt.BHT_GHR_SIZE{1'b0}}),
-                                      .ifu_bp_btb_target_f2    ((ifu_fetch_tid==1'(i))?ifu_bp_btb_target_f2[31:1]:31'b0),
+                                      .ifu_bp_btb_target_f2    ((ifu_fetch_tid==1'(i))?ifu_bp_btb_target_f2[63:1]:63'b0),
                                       .ifu_bp_poffset_f2       ((ifu_fetch_tid==1'(i))?ifu_bp_poffset_f2[pt.BTB_TOFFSET_SIZE-1:0]:{pt.BTB_TOFFSET_SIZE{1'b0}}),
                                       .ifu_bp_hist0_f2         ((ifu_fetch_tid==1'(i))?ifu_bp_hist0_f2[3:0]:4'b0),
                                       .ifu_bp_hist1_f2         ((ifu_fetch_tid==1'(i))?ifu_bp_hist1_f2[3:0]:4'b0),
@@ -656,13 +656,13 @@ logic  fetch_tid_f1 ;
    assign i0_pc_wb[0] = 1'b0;
    assign i1_pc_wb[0] = 1'b0;
 
-   rvdff #(62)  e4pc (.*, .clk(active_clk), .din({`DEC.dec_tlu_i0_pc_e4[31:1],`DEC.dec_tlu_i1_pc_e4[31:1]}), .dout({i0_pc_wb[31:1], i1_pc_wb[31:1]}));
+   rvdff #(62)  e4pc (.*, .clk(active_clk), .din({`DEC.dec_tlu_i0_pc_e4[63:1],`DEC.dec_tlu_i1_pc_e4[63:1]}), .dout({i0_pc_wb[63:1], i1_pc_wb[63:1]}));
    rvdff #(2*(pt.BHT_ADDR_HI-pt.BHT_ADDR_LO+1))  bhtff (.*, .clk(active_clk), .din({bp.bht_rd_addr_f1, bp.bht_rd_addr_p1_f1}), .dout({bht_rd_addr_f2, bht_rd_addr_p1_f2}));
 
    assign tmp_bnk[1:0] = encode4_2(bp.btb_sel_f2[3:0]);
-   logic [31:1] flush_path_i0_wb,flush_path_i1_wb;
-   assign flush_path_i0_wb[31:1] = exu_flush_path_final[`DEC.tlu.i0tid_wb][31:1];
-   assign flush_path_i1_wb[31:1] = exu_flush_path_final[`DEC.tlu.i1tid_wb][31:1];
+   logic [63:1] flush_path_i0_wb,flush_path_i1_wb;
+   assign flush_path_i0_wb[63:1] = exu_flush_path_final[`DEC.tlu.i0tid_wb][63:1];
+   assign flush_path_i1_wb[63:1] = exu_flush_path_final[`DEC.tlu.i1tid_wb][63:1];
 
    always @(negedge clk) begin
       if(`DEC.tlu.tlumt[0].tlu.mcyclel[31:0] == 32'h0000_0010) begin
@@ -676,36 +676,36 @@ logic  fetch_tid_f1 ;
       end
 
 
-      mppc_ns0[31:1] = `EXU.i0_flush_upper_e1[0] ? `DEC.decode.i0_pc_e1[31:1] :
-                      (`EXU.i1_flush_upper_e1[0] ? `DEC.decode.i1_pc_e1[31:1] :
-                       (`EXU.exu_i0_flush_lower_e4[0] ?  `DEC.decode.i0_pc_e4[31:1] :  `DEC.decode.i1_pc_e4[31:1]));
+      mppc_ns0[63:1] = `EXU.i0_flush_upper_e1[0] ? `DEC.decode.i0_pc_e1[63:1] :
+                      (`EXU.i1_flush_upper_e1[0] ? `DEC.decode.i1_pc_e1[63:1] :
+                       (`EXU.exu_i0_flush_lower_e4[0] ?  `DEC.decode.i0_pc_e4[63:1] :  `DEC.decode.i1_pc_e4[63:1]));
 
 
       if(exu_flush_final[0] & ~(dec_tlu_br0_wb_pkt.br_error | dec_tlu_br0_wb_pkt.br_start_error | dec_tlu_br1_wb_pkt.br_error | dec_tlu_br1_wb_pkt.br_start_error) & (exu_mp_pkt[0].misp | exu_mp_pkt[0].ataken))
         $display("%7d BTB_MP[T0]  : index: %0h bank: %0h call: %b ret: %b ataken: %b hist: %h valid: %b tag: %h targ: %h eghr: %b pred: %b ghr_index: %h brpc: %h way: %h",
                  `DEC.tlu.tlumt[0].tlu.mcyclel[31:0]+32'ha, exu_mp_index[0][pt.BTB_ADDR_HI:pt.BTB_ADDR_LO], exu_mp_pkt[0].bank, exu_mp_pkt[0].pcall, exu_mp_pkt[0].pret,
                  exu_mp_pkt[0].ataken, exu_mp_pkt[0].hist[1:0],
-                 exu_mp_pkt[0].misp, exu_mp_btag[0][pt.BTB_BTAG_SIZE-1:0], {exu_flush_path_final[0][31:1], 1'b0}, exu_mp_eghr[0][pt.BHT_GHR_SIZE-1:0], exu_mp_pkt[0].misp,
+                 exu_mp_pkt[0].misp, exu_mp_btag[0][pt.BTB_BTAG_SIZE-1:0], {exu_flush_path_final[0][63:1], 1'b0}, exu_mp_eghr[0][pt.BHT_GHR_SIZE-1:0], exu_mp_pkt[0].misp,
                  bp.mp_hashed[0], mppc0[31:0], exu_mp_pkt[0].way);
       for(int i = 0; i < 4; i++) begin
          if(ifu_bp_valid_f2[i] & ifc_fetch_req_f2)
            $display("%7d BTB_HIT[T%b] : index: %0h bank: %0h call: %b ret: %b taken: %b strength: %b tag: %h targ: %0h ghr: %4b ghr_index: %h way: %h",
                     `DEC.tlu.tlumt[0].tlu.mcyclel[31:0]+32'ha, bp.ifc_select_tid_f2, btb_rd_addr_f2[pt.BTB_ADDR_HI:pt.BTB_ADDR_LO],encode4_2(bp.btb_sel_f2[3:0]), bp.btb_rd_call_f2, bp.btb_rd_ret_f2,
-                    ifu_bp_hist1_f2[tmp_bnk], ifu_bp_hist0_f2[tmp_bnk], bp.fetch_rd_tag_f2[pt.BTB_BTAG_SIZE-1:0], {ifu_bp_btb_target_f2[31:1], 1'b0},
+                    ifu_bp_hist1_f2[tmp_bnk], ifu_bp_hist0_f2[tmp_bnk], bp.fetch_rd_tag_f2[pt.BTB_BTAG_SIZE-1:0], {ifu_bp_btb_target_f2[63:1], 1'b0},
                     bp.fghr[0][pt.BHT_GHR_SIZE-1:0], use_p1 ? bht_rd_addr_p1_f2 : bht_rd_addr_f2, ifu_bp_way_f2[tmp_bnk]);
       end
 
 
-         mppc_ns1[31:1] = `EXU.i0_flush_upper_e1[1] ? `DEC.decode.i0_pc_e1[31:1] :
-                         (`EXU.i1_flush_upper_e1[1] ? `DEC.decode.i1_pc_e1[31:1] :
-                          (`EXU.exu_i0_flush_lower_e4[1] ?  `DEC.decode.i0_pc_e4[31:1] :  `DEC.decode.i1_pc_e4[31:1]));
+         mppc_ns1[63:1] = `EXU.i0_flush_upper_e1[1] ? `DEC.decode.i0_pc_e1[63:1] :
+                         (`EXU.i1_flush_upper_e1[1] ? `DEC.decode.i1_pc_e1[63:1] :
+                          (`EXU.exu_i0_flush_lower_e4[1] ?  `DEC.decode.i0_pc_e4[63:1] :  `DEC.decode.i1_pc_e4[63:1]));
 
 
          if(exu_flush_final[1] & ~(dec_tlu_br0_wb_pkt.br_error | dec_tlu_br0_wb_pkt.br_start_error | dec_tlu_br1_wb_pkt.br_error | dec_tlu_br1_wb_pkt.br_start_error) & (exu_mp_pkt[1].misp | exu_mp_pkt[1].ataken))
            $display("%7d BTB_MP[T1]  : index: %0h bank: %0h call: %b ret: %b ataken: %b hist: %h valid: %b tag: %h targ: %h eghr: %b pred: %b ghr_index: %h brpc: %h way: %h",
                     `DEC.tlu.tlumt[0].tlu.mcyclel[31:0]+32'ha, exu_mp_index[1][pt.BTB_ADDR_HI:pt.BTB_ADDR_LO], exu_mp_pkt[1].bank, exu_mp_pkt[1].pcall, exu_mp_pkt[1].pret,
                     exu_mp_pkt[1].ataken, exu_mp_pkt[1].hist[1:0],
-                    exu_mp_pkt[1].misp, exu_mp_btag[1][pt.BTB_BTAG_SIZE-1:0], {exu_flush_path_final[1][31:1], 1'b0}, exu_mp_eghr[1][pt.BHT_GHR_SIZE-1:0], exu_mp_pkt[1].misp,
+                    exu_mp_pkt[1].misp, exu_mp_btag[1][pt.BTB_BTAG_SIZE-1:0], {exu_flush_path_final[1][63:1], 1'b0}, exu_mp_eghr[1][pt.BHT_GHR_SIZE-1:0], exu_mp_pkt[1].misp,
                     bp.mp_hashed[1], mppc1[31:0], exu_mp_pkt[1].way);
 
       if(dec_tlu_br0_wb_pkt.valid & ~(dec_tlu_br0_wb_pkt.br_error | dec_tlu_br0_wb_pkt.br_start_error))

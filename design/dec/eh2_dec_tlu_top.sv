@@ -37,9 +37,9 @@ import eh2_pkg::*;
    input logic rst_l,
    input logic scan_mode,
 
-   input logic [31:1] rst_vec, // reset vector, from core pins
+   input logic [63:1] rst_vec, // reset vector, from core pins
    input logic        nmi_int, // nmi pin
-   input logic [31:1] nmi_vec, // nmi vector
+   input logic [63:1] nmi_vec, // nmi vector
    input logic  [pt.NUM_THREADS-1:0] i_cpu_halt_req,    // Asynchronous Halt request to CPU
    input logic  [pt.NUM_THREADS-1:0] i_cpu_run_req,     // Asynchronous Restart request to CPU
 
@@ -80,7 +80,7 @@ import eh2_pkg::*;
    input logic       dma_pmu_any_write,          // DMA write
 
 
-   input logic [31:1] lsu_fir_addr, // Fast int address
+   input logic [63:1] lsu_fir_addr, // Fast int address
    input logic [1:0]  lsu_fir_error, // Fast int lookup error
 
    input logic       iccm_dma_sb_error,      // I side dma single bit error
@@ -101,7 +101,7 @@ import eh2_pkg::*;
    input logic        dec_i0_csr_wen_wb,      // csr write enable at wb
    input logic [11:0] dec_i0_csr_rdaddr_d,      // read address for csr
    input logic [11:0] dec_i0_csr_wraddr_wb,      // write address for csr
-   input logic [31:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
+   input logic [63:0] dec_i0_csr_wrdata_wb,   // csr write data at wb
    input logic        dec_i0_csr_is_mcpc_e4,     // csr address is to MCPC
 
    input logic [pt.NUM_THREADS-1:0] dec_csr_stall_int_ff, // csr is mie/mstatus
@@ -110,15 +110,15 @@ import eh2_pkg::*;
    input logic dec_tlu_i0_valid_e4, // pipe 0 op at e4 is valid
    input logic dec_tlu_i1_valid_e4, // pipe 1 op at e4 is valid
 
-   input logic [pt.NUM_THREADS-1:0] [31:1] exu_npc_e4, // for NPC tracking
+   input logic [pt.NUM_THREADS-1:0] [63:1] exu_npc_e4, // for NPC tracking
 
    input logic [pt.NUM_THREADS-1:0] exu_i0_flush_lower_e4,       // pipe 0 branch mp flush
    input logic [pt.NUM_THREADS-1:0] exu_i1_flush_lower_e4,       // pipe 1 branch mp flush
-   input logic [31:1] exu_i0_flush_path_e4, // pipe 0 correct path for mp, merge with lower path
-   input logic [31:1] exu_i1_flush_path_e4, // pipe 1 correct path for mp, merge with lower path
+   input logic [63:1] exu_i0_flush_path_e4, // pipe 0 correct path for mp, merge with lower path
+   input logic [63:1] exu_i1_flush_path_e4, // pipe 1 correct path for mp, merge with lower path
 
-   input logic [31:1] dec_tlu_i0_pc_e4, // for PC/NPC tracking
-   input logic [31:1] dec_tlu_i1_pc_e4, // for PC/NPC tracking
+   input logic [63:1] dec_tlu_i0_pc_e4, // for PC/NPC tracking
+   input logic [63:1] dec_tlu_i1_pc_e4, // for PC/NPC tracking
 
 
    input logic [pt.NUM_THREADS-1:0] [31:0] dec_illegal_inst, // For mtval
@@ -213,7 +213,7 @@ import eh2_pkg::*;
    output logic [pt.BHT_GHR_SIZE-1:0] dec_tlu_br1_fghr_wb, // fghr to bp
    output logic [pt.BTB_ADDR_HI:pt.BTB_ADDR_LO] dec_tlu_br1_index_wb, // bp index
 
-   output logic [31:0] dec_i0_csr_rddata_d,      // csr read data at d
+   output logic [63:0] dec_i0_csr_rddata_d,      // csr read data at d
    output logic dec_i0_csr_legal_d,              // csr indicates legal operation
    output logic dec_i0_csr_global_d,             // global csr
 
@@ -221,7 +221,7 @@ import eh2_pkg::*;
    output logic dec_tlu_i1_kill_writeb_wb,    // I1 is flushed, don't writeback any results to arch state
 
 
-   output logic [pt.NUM_THREADS-1:0] [31:1] dec_tlu_flush_path_wb,  // flush pc
+   output logic [pt.NUM_THREADS-1:0] [63:1] dec_tlu_flush_path_wb,  // flush pc
    output logic [pt.NUM_THREADS-1:0]        dec_tlu_flush_lower_wb, // commit has a flush (exception, int, mispredict at e4)
    output logic [pt.NUM_THREADS-1:0]        dec_tlu_flush_mp_wb, // commit has a flush (mispredict at e4)
    output logic [pt.NUM_THREADS-1:0]        dec_tlu_flush_lower_wb1, // commit has a flush (exception, int, mispredict at e4)
@@ -299,7 +299,8 @@ import eh2_pkg::*;
    logic dec_tlu_br0_error_e4, dec_tlu_br0_start_error_e4, dec_tlu_br0_v_e4;
    logic dec_tlu_br1_error_e4, dec_tlu_br1_start_error_e4, dec_tlu_br1_v_e4;
    logic [pt.NUM_THREADS-1:0] [4:0] tlu_exc_cause_wb1;
-   logic [pt.NUM_THREADS-1:0] [31:0] tlu_mtval_wb1, csr_rddata_d;
+   logic [pt.NUM_THREADS-1:0] [31:0] tlu_mtval_wb1;
+   logic [pt.NUM_THREADS-1:0] [63:0] csr_rddata_d;
    logic [pt.NUM_THREADS-1:0] [31:2] dec_tlu_meihap_thr;
 
    logic        wr_mcgc_wb, wr_mfdc_wb, wr_mrac_wb, wr_mfdht_wb,
@@ -312,7 +313,8 @@ import eh2_pkg::*;
    logic [18:0] mfdc;
    logic [31:0] mrac_in, mrac;
    logic [31:0] micect_ns, micect, miccmect_ns,
-                miccmect, mdccmect_ns, mdccmect, thread_csr_data_d;
+                miccmect, mdccmect_ns, mdccmect;
+   logic [63:0] thread_csr_data_d;
    logic [26:0] miccmect_inc, micect_inc, mdccmect_inc;
    logic        mice_ce_req, miccme_ce_req, mdccme_ce_req;
    logic [1:1]  mhartstart_ns;
@@ -432,8 +434,8 @@ end // else: !if(pt.NUM_THREADS > 1)
         eh2_dec_tlu_ctl #(.pt(pt)) tlu (//inputs
                                          .clk           (active_thread_l2clk[i]),
                                          .mytid               (1'(i)),
-                                         .exu_i0_flush_path_e4(exu_i0_flush_path_e4[31:1] & {31{exu_i0_flush_lower_e4[i]}}),
-                                         .exu_i1_flush_path_e4(exu_i1_flush_path_e4[31:1] & {31{exu_i1_flush_lower_e4[i]}}),
+                                         .exu_i0_flush_path_e4(exu_i0_flush_path_e4[63:1] & {63{exu_i0_flush_lower_e4[i]}}),
+                                         .exu_i1_flush_path_e4(exu_i1_flush_path_e4[63:1] & {63{exu_i1_flush_lower_e4[i]}}),
                                          .dec_div_active(dec_div_active & (dec_div_tid == i)),
                                          .i_cpu_run_req(i_cpu_run_req[i] & mhartstart[i]),
                                          .i_cpu_halt_req(i_cpu_halt_req[i] & mhartstart[i]),
@@ -873,34 +875,34 @@ end // else: !if(pt.NUM_THREADS > 1)
 
    // Thread mux, if required
    if (pt.NUM_THREADS > 1) begin: tlutop
-      assign thread_csr_data_d[31:0] = ( ({32{~dec_i0_tid_d}} & csr_rddata_d[0]) |
-                                         ({32{ dec_i0_tid_d}} & csr_rddata_d[1]) );
+      assign thread_csr_data_d[63:0] = ( ({64{~dec_i0_tid_d}} & csr_rddata_d[0]) |
+                                         ({64{ dec_i0_tid_d}} & csr_rddata_d[1]) );
       assign mhartnums[1:0] = 2'b10;
    end
    else begin
-      assign thread_csr_data_d[31:0] =  csr_rddata_d[dec_i0_tid_d];
+      assign thread_csr_data_d[63:0] =  csr_rddata_d[dec_i0_tid_d];
       assign mhartnums[1:0] = 2'b01;
    end
    assign dec_i0_csr_global_d = tlu_i0_csr_pkt_d.glob;
 
    // Final CSR mux
-   assign dec_i0_csr_rddata_d[31:0] = ( // global csrs
-                                     ({32{tlu_i0_csr_pkt_d.csr_misa}}       & ((pt.ATOMIC_ENABLE==0)?32'h40001104:32'h40001105)) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mvendorid}}  & 32'h00000045) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_marchid}}    & 32'h00000011) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mimpid}}     & 32'h3) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mhartnum}}   & {30'h0, mhartnums[1:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mrac}}       & mrac[31:0]) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mcgc}}       & {22'b0, mcgc[9:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mfdc}}       & {13'b0, mfdc[18:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_micect}}     & {micect[31:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_miccmect}}   & {miccmect[31:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mdccmect}}   & {mdccmect[31:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mfdht  }}    & {26'b0, mfdht[5:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mhartstart}} & {30'b0, mhartstart[1:0]}) |
-                                     ({32{tlu_i0_csr_pkt_d.csr_mnmipdel}}   & {30'b0, mnmipdel[1:0]}) |
+   assign dec_i0_csr_rddata_d[63:0] = ( // global csrs
+                                     ({64{tlu_i0_csr_pkt_d.csr_misa}}       & ((pt.ATOMIC_ENABLE==0)?64'h8000000000001104:64'h8000000000001105)) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mvendorid}}  & 64'h00000045) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_marchid}}    & 64'h00000011) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mimpid}}     & 64'h3) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mhartnum}}   & {62'h0, mhartnums[1:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mrac}}       & {32'b0, mrac[31:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mcgc}}       & {54'b0, mcgc[9:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mfdc}}       & {45'b0, mfdc[18:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_micect}}     & {32'b0, micect[31:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_miccmect}}   & {32'b0, miccmect[31:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mdccmect}}   & {32'b0, mdccmect[31:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mfdht  }}    & {58'b0, mfdht[5:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mhartstart}} & {62'b0, mhartstart[1:0]}) |
+                                     ({64{tlu_i0_csr_pkt_d.csr_mnmipdel}}   & {62'b0, mnmipdel[1:0]}) |
                                      // threaded csrs
-                                     ({32{~tlu_i0_csr_pkt_d.glob}} & thread_csr_data_d[31:0])
+                                     ({64{~tlu_i0_csr_pkt_d.glob}} & thread_csr_data_d[63:0])
                                      );
 
 endmodule

@@ -72,7 +72,7 @@ typedef struct packed {
 
 typedef struct packed {
                        logic ret;
-                       logic [31:1] prett;  // predicted ret target
+                       logic [63:1] prett;  // predicted ret target
                        logic br_error;
                        logic br_start_error;
                        logic bank;
@@ -97,7 +97,7 @@ typedef struct packed {
                         logic                icaf_second;
                         logic                dbecc;
                         logic                icaf;
-                        logic [31:1]         pc;
+                        logic [63:1]         pc;
                         eh2_br_pkt_t         brp;
                         logic [31:0]         inst;
                         eh2_predecode_pkt_t predecode;
@@ -117,7 +117,7 @@ typedef struct packed {
                        } eh2_br_tlu_pkt_t;
 
 typedef struct packed {// data bits - upper 19b not likely to change
-                       logic [31:1] prett;
+                       logic [63:1] prett;
                        logic boffset;
                        logic [1:0] hist;
                        logic bank;

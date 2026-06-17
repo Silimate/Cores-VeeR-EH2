@@ -25,15 +25,15 @@ import eh2_pkg::*;
    input logic          rst_l,            // Reset
    input logic          scan_mode,        // Scan mode
 
-   input logic [31:0]   a,                // A operand
-   input logic [31:0]   b,                // B operand
+   input logic [63:0]   a,                // A operand
+   input logic [63:0]   b,                // B operand
 
-   input logic [31:0]   lsu_result_dc3,   // Load result used in E1 bypass
+   input logic [63:0]   lsu_result_dc3,   // Load result used in E1 bypass
 
    input eh2_mul_pkt_t mp,               // valid, rs1_sign, rs2_sign, low, load_mul_rs1_bypass_e1, load_mul_rs2_bypass_e1, bitmanip controls
 
 
-   output logic [31:0]  out               // Result
+   output logic [63:0]  out               // Result
 
    );
 
@@ -728,9 +728,12 @@ import eh2_pkg::*;
 
 
 
-   assign out[31:0]              =  ( {32{~bitmanip_sel_e3 & ~low_e3}} & prod_e3[63:32]    ) |
-                                    ( {32{~bitmanip_sel_e3 &  low_e3}} & prod_e3[31:0]     ) |
-                                                                         bitmanip_e3[31:0];
+   // NOTE: 32-bit operand multiplier (RV32 mul tree). For RV64, MUL returns the full
+   // 64-bit product of the (32-bit) operands; MULH-class returns the upper 32 bits
+   // sign-extended. Full 64x64 multiply is not implemented.
+   assign out[63:0]             =  ( {64{~bitmanip_sel_e3 & ~low_e3}} & {{32{prod_e3[63]}}, prod_e3[63:32]} ) |
+                                   ( {64{~bitmanip_sel_e3 &  low_e3}} &  prod_e3[63:0]                      ) |
+                                                                       {32'b0, bitmanip_e3[31:0]};
 
 
 

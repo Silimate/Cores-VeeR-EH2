@@ -140,7 +140,7 @@ import eh2_pkg::*;
    output logic                               lsu_nonblock_load_data_valid,    // the non block is valid - sending information back to the cam
    output logic                               lsu_nonblock_load_data_error,    // non block load has an error
    output logic [pt.LSU_NUM_NBLOAD_WIDTH-1:0] lsu_nonblock_load_data_tag,      // the tag of the non block load sending the data/error
-   output logic [31:0]                        lsu_nonblock_load_data,          // Data of the non block load
+   output logic [63:0]                        lsu_nonblock_load_data,          // Data of the non block load
 
    input logic                           lsu_bus_clk_en,
    input logic                           lsu_bus_clk_en_q
@@ -762,11 +762,12 @@ import eh2_pkg::*;
    assign lsu_nonblock_data_unalgn[31:0] = 32'({lsu_nonblock_load_data_hi[31:0], lsu_nonblock_load_data_lo[31:0]} >> 8*lsu_nonblock_addr_offset[1:0]);
 
    assign lsu_nonblock_load_data_valid = lsu_nonblock_load_data_ready & ~lsu_nonblock_load_data_error;
-   assign lsu_nonblock_load_data = ({32{ lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b00)}} & {24'b0,lsu_nonblock_data_unalgn[7:0]}) |
-                                   ({32{ lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b01)}} & {16'b0,lsu_nonblock_data_unalgn[15:0]}) |
-                                   ({32{~lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b00)}} & {{24{lsu_nonblock_data_unalgn[7]}}, lsu_nonblock_data_unalgn[7:0]}) |
-                                   ({32{~lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b01)}} & {{16{lsu_nonblock_data_unalgn[15]}},lsu_nonblock_data_unalgn[15:0]}) |
-                                   ({32{(lsu_nonblock_sz[1] == 1'b1)}} & lsu_nonblock_data_unalgn[31:0]);
+   assign lsu_nonblock_load_data = ({64{ lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b00)}} & {56'b0,lsu_nonblock_data_unalgn[7:0]}) |
+                                   ({64{ lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b01)}} & {48'b0,lsu_nonblock_data_unalgn[15:0]}) |
+                                   ({64{~lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b00)}} & {{56{lsu_nonblock_data_unalgn[7]}}, lsu_nonblock_data_unalgn[7:0]}) |
+                                   ({64{~lsu_nonblock_unsign & (lsu_nonblock_sz[1:0] == 2'b01)}} & {{48{lsu_nonblock_data_unalgn[15]}},lsu_nonblock_data_unalgn[15:0]}) |
+                                   ({64{ lsu_nonblock_unsign & (lsu_nonblock_sz[1] == 1'b1)}} & {32'b0, lsu_nonblock_data_unalgn[31:0]}) |
+                                   ({64{~lsu_nonblock_unsign & (lsu_nonblock_sz[1] == 1'b1)}} & {{32{lsu_nonblock_data_unalgn[31]}}, lsu_nonblock_data_unalgn[31:0]});
 
    // Determine if there is a pending return to sideeffect load/store
    always_comb begin

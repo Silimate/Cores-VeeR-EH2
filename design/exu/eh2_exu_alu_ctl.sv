@@ -31,34 +31,34 @@ import eh2_pkg::*;
    input  logic                          valid,             // Valid
    input  logic                          ap_in_tid,         // predecodes
    input  eh2_alu_pkt_t                 ap,                // predecodes
-   input  logic [31:0]                   a,                 // A operand
-   input  logic [31:0]                   b,                 // B operand
-   input  logic [31:1]                   pc,                // for pc=pc+2,4 calculations
+   input  logic [63:0]                   a,                 // A operand
+   input  logic [63:0]                   b,                 // B operand
+   input  logic [63:1]                   pc,                // for pc=pc+2,4 calculations
    input  eh2_predict_pkt_t             predict_p,         // Predicted branch structure
    input  logic [pt.BTB_TOFFSET_SIZE:1]  brimm,             // Branch offset
 
 
-   output logic [31:0]                   out,               // final result
+   output logic [63:0]                   out,               // final result
    output logic [pt.NUM_THREADS-1:0]     flush_upper,       // Branch flush
-   output logic [31:1]                   flush_path,        // Branch flush PC
-   output logic [31:1]                   pc_ff,             // flopped PC
+   output logic [63:1]                   flush_path,        // Branch flush PC
+   output logic [63:1]                   pc_ff,             // flopped PC
    output logic                          pred_correct,      // NPC control
    output eh2_predict_pkt_t             predict_p_ff       // Predicted branch structure
   );
 
 
-   logic        [31:0]                   zba_a_ff;
-   logic        [31:0]                   aout;
+   logic        [63:0]                   zba_a_ff;
+   logic        [63:0]                   aout;
    logic                                 cout,ov,neg;
-   logic        [31:0]                   lout;
+   logic        [63:0]                   lout;
    logic        [31:0]                   sout;
    logic                                 sel_shift,sel_adder;
    logic                                 slt_one;
    logic                                 actual_taken;
-   logic signed [31:0]                   a_ff;
-   logic        [31:0]                   b_ff;
+   logic signed [63:0]                   a_ff;
+   logic        [63:0]                   b_ff;
    logic        [pt.BTB_TOFFSET_SIZE:1]  brimm_ff;
-   logic        [31:1]                   pcout;
+   logic        [63:1]                   pcout;
    logic                                 valid_ff;
    logic                                 cond_mispredict;
    logic                                 target_mispredict;
@@ -67,7 +67,7 @@ import eh2_pkg::*;
    logic                                 any_jal;
    logic        [1:0]                    newhist;
    logic                                 sel_pc;
-   logic        [31:0]                   csr_write_data;
+   logic        [63:0]                   csr_write_data;
 
 
 
@@ -208,9 +208,9 @@ import eh2_pkg::*;
 
 
    rvdffie  #(1,1)                     validff         (.*, .clk(clk),                               .din(valid & ~flush[ap_in_tid]),    .dout(valid_ff));
-   rvdffe #(32)                        aff             (.*, .clk(clk),        .en(d_enable & valid), .din(a[31:0]),                      .dout(a_ff[31:0]));
-   rvdffe #(32)                        bff             (.*, .clk(clk),        .en(d_enable & valid), .din(b[31:0]),                      .dout(b_ff[31:0]));
-   rvdffpcie #(31)                     pcff            (.*, .clk(clk),        .en(d_enable),         .din(pc[31:1]),                     .dout(pc_ff[31:1]));   // all PCs run through here
+   rvdffe #(64)                        aff             (.*, .clk(clk),        .en(d_enable & valid), .din(a[63:0]),                      .dout(a_ff[63:0]));
+   rvdffe #(64)                        bff             (.*, .clk(clk),        .en(d_enable & valid), .din(b[63:0]),                      .dout(b_ff[63:0]));
+   rvdffpcie #(63)                     pcff            (.*, .clk(clk),        .en(d_enable),         .din(pc[63:1]),                     .dout(pc_ff[63:1]));   // all PCs run through here
    rvdffe #(pt.BTB_TOFFSET_SIZE)       brimmff         (.*, .clk(clk),        .en(d_enable),         .din(brimm[pt.BTB_TOFFSET_SIZE:1]), .dout(brimm_ff[pt.BTB_TOFFSET_SIZE:1]));
    rvdffppie #(.WIDTH($bits(eh2_predict_pkt_t)),.LEFT(19),.RIGHT(9)) predictpacketff (.*, .clk(clk), .en(c_enable), .den(b_enable & d_enable),  .din(predict_p),  .dout(pp_ff));
 
@@ -230,40 +230,40 @@ import eh2_pkg::*;
    // blt    =>  bctl=2; add; add x0, pc, sext(offset[12:1])
    // bge    =>  bctl=1; add; add x0, pc, sext(offset[12:1])
 
-   // jal    =>  rs1=pc {pc[31:1],1'b0},  rs2=sext(offset20:1]);   rd=pc+[2,4]
+   // jal    =>  rs1=pc {pc[63:1],1'b0},  rs2=sext(offset20:1]);   rd=pc+[2,4]
    // jalr   =>  rs1=rs1,                 rs2=sext(offset20:1]);   rd=pc+[2,4]
 
 
 
-   assign zba_a_ff[31:0]      = ( {32{ ap_sh1add}} & {a_ff[30:0],1'b0} ) |
-                                ( {32{ ap_sh2add}} & {a_ff[29:0],2'b0} ) |
-                                ( {32{ ap_sh3add}} & {a_ff[28:0],3'b0} ) |
-                                ( {32{~ap_zba   }} &  a_ff[31:0]       );
+   assign zba_a_ff[63:0]      = ( {64{ ap_sh1add}} & {a_ff[62:0],1'b0} ) |
+                                ( {64{ ap_sh2add}} & {a_ff[61:0],2'b0} ) |
+                                ( {64{ ap_sh3add}} & {a_ff[60:0],3'b0} ) |
+                                ( {64{~ap_zba   }} &  a_ff[63:0]       );
 
 
-   logic        [31:0]    bm;
+   logic        [63:0]    bm;
 
-   assign bm[31:0]            = ( ap.sub )  ?  ~b_ff[31:0]  :  b_ff[31:0];
+   assign bm[63:0]            = ( ap.sub )  ?  ~b_ff[63:0]  :  b_ff[63:0];
 
-   assign {cout, aout[31:0]}  = {1'b0, zba_a_ff[31:0]} + {1'b0, bm[31:0]} + {32'b0, ap.sub};
+   assign {cout, aout[63:0]}  = {1'b0, zba_a_ff[63:0]} + {1'b0, bm[63:0]} + {64'b0, ap.sub};
 
-   assign ov                  = (~a_ff[31] & ~bm[31] &  aout[31]) |
-                                ( a_ff[31] &  bm[31] & ~aout[31] );
+   assign ov                  = (~a_ff[63] & ~bm[63] &  aout[63]) |
+                                ( a_ff[63] &  bm[63] & ~aout[63] );
 
    assign lt                  = (~ap.unsign & (neg ^ ov)) |
                                 ( ap.unsign & ~cout);
 
-   assign eq                  = (a_ff[31:0] == b_ff[31:0]);
+   assign eq                  = (a_ff[63:0] == b_ff[63:0]);
    assign ne                  = ~eq;
-   assign neg                 =  aout[31];
+   assign neg                 =  aout[63];
    assign ge                  = ~lt;
 
-   assign lout[31:0]          =  ( {32{ap.land & ~ap_zbb}} &  a_ff[31:0] &  b_ff[31:0]  ) |
-                                 ( {32{ap.lor  & ~ap_zbb}} & (a_ff[31:0] |  b_ff[31:0]) ) |
-                                 ( {32{ap.lxor & ~ap_zbb}} & (a_ff[31:0] ^  b_ff[31:0]) ) |
-                                 ( {32{ap.land &  ap_zbb}} &  a_ff[31:0] & ~b_ff[31:0]  ) |
-                                 ( {32{ap.lor  &  ap_zbb}} & (a_ff[31:0] | ~b_ff[31:0]) ) |
-                                 ( {32{ap.lxor &  ap_zbb}} & (a_ff[31:0] ^ ~b_ff[31:0]) );
+   assign lout[63:0]          =  ( {64{ap.land & ~ap_zbb}} &  a_ff[63:0] &  b_ff[63:0]  ) |
+                                 ( {64{ap.lor  & ~ap_zbb}} & (a_ff[63:0] |  b_ff[63:0]) ) |
+                                 ( {64{ap.lxor & ~ap_zbb}} & (a_ff[63:0] ^  b_ff[63:0]) ) |
+                                 ( {64{ap.land &  ap_zbb}} &  a_ff[63:0] & ~b_ff[63:0]  ) |
+                                 ( {64{ap.lor  &  ap_zbb}} & (a_ff[63:0] | ~b_ff[63:0]) ) |
+                                 ( {64{ap.lxor &  ap_zbb}} & (a_ff[63:0] ^ ~b_ff[63:0]) );
 
 
 
@@ -467,29 +467,29 @@ import eh2_pkg::*;
    assign sel_shift           =  ap.sll  | ap.srl | ap.sra | ap_rol | ap_ror;
    assign sel_adder           = (ap.add  | ap.sub | ap_zba) & ~ap.slt & ~ap_min & ~ap_max;
    assign sel_pc              =  ap.jal  | pp_ff.pcall | pp_ff.pja | pp_ff.pret;
-   assign csr_write_data[31:0]= (ap.csr_imm)  ?  b_ff[31:0]  :  a_ff[31:0];
+   assign csr_write_data[63:0]= (ap.csr_imm)  ?  b_ff[63:0]  :  a_ff[63:0];
 
    assign slt_one             =  ap.slt & lt;
 
 
 
-   assign out[31:0]           =                        lout[31:0]             |
-                                ({32{sel_shift}}    &  sout[31:0]           ) |
-                                ({32{sel_adder}}    &  aout[31:0]           ) |
-                                ({32{sel_pc}}       & {pcout[31:1],1'b0}    ) |
-                                ({32{ap.csr_write}} &  csr_write_data[31:0] ) |
-                                                      {31'b0, slt_one}        |
-                                ({32{ap_bext}}      & {31'b0, sout[0]}      ) |
-                                                      {26'b0, bitmanip_clz_ctz_result[5:0]} |
-                                                      {26'b0, bitmanip_cpop_result[5:0]}    |
-                                                       bitmanip_sext_result[31:0]    |
-                                                       bitmanip_minmax_result[31:0]  |
-                                                       bitmanip_pack_result[31:0]    |
-                                                       bitmanip_packu_result[31:0]   |
-                                                       bitmanip_packh_result[31:0]   |
-                                                       bitmanip_rev8_result[31:0]    |
-                                                       bitmanip_orc_b_result[31:0]   |
-                                                       bitmanip_sb_data[31:0];
+   assign out[63:0]           =                        lout[63:0]             |
+                                ({64{sel_shift}}    &  {32'b0, sout[31:0]} ) |
+                                ({64{sel_adder}}    &  aout[63:0]           ) |
+                                ({64{sel_pc}}       & {pcout[63:1],1'b0}    ) |
+                                ({64{ap.csr_write}} &  csr_write_data[63:0] ) |
+                                                      {63'b0, slt_one}        |
+                                ({64{ap_bext}}      & {63'b0, sout[0]}      ) |
+                                                      {58'b0, bitmanip_clz_ctz_result[5:0]} |
+                                                      {58'b0, bitmanip_cpop_result[5:0]}    |
+                                                      {32'b0, bitmanip_sext_result[31:0]}    |
+                                                      {32'b0, bitmanip_minmax_result[31:0]}  |
+                                                      {32'b0, bitmanip_pack_result[31:0]}    |
+                                                      {32'b0, bitmanip_packu_result[31:0]}   |
+                                                      {32'b0, bitmanip_packh_result[31:0]}   |
+                                                      {32'b0, bitmanip_rev8_result[31:0]}    |
+                                                      {32'b0, bitmanip_orc_b_result[31:0]}   |
+                                                      {32'b0, bitmanip_sb_data[31:0]};
 
 
 
@@ -510,9 +510,9 @@ import eh2_pkg::*;
    // for jal or pcall, it will be the link address pc+2 or pc+4
 
    rvbradder ibradder (
-                     .pc     ( pc_ff[31:1]    ),
+                     .pc     ( pc_ff[63:1]    ),
                      .offset ( brimm_ff[pt.BTB_TOFFSET_SIZE:1] ),
-                     .dout   ( pcout[31:1]    ));
+                     .dout   ( pcout[63:1]    ));
 
 
    // pred_correct is for the npc logic
@@ -524,7 +524,7 @@ import eh2_pkg::*;
 
 
    // for any_jal adder output is the flush path
-   assign flush_path[31:1]    = (any_jal) ? aout[31:1] : pcout[31:1];
+   assign flush_path[63:1]    = (any_jal) ? aout[63:1] : pcout[63:1];
 
 
    // pcall and pret are included here
@@ -534,7 +534,7 @@ import eh2_pkg::*;
 
    // target mispredicts on ret's
 
-   assign target_mispredict   =  pp_ff.pret & (pp_ff.prett[31:1] != aout[31:1]);
+   assign target_mispredict   =  pp_ff.pret & (pp_ff.prett[63:1] != aout[63:1]);
 
    for (genvar i=0; i<pt.NUM_THREADS; i++) begin
      assign flush_upper[i]    = ( ap.jal | cond_mispredict | target_mispredict) & valid_ff & (i == ap.tid) & ~flush[i];
